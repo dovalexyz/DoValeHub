@@ -1400,7 +1400,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
 // ===== Painel de administracao secreto (digite: dovaleadmin) =====
 (function painelAdmin() {
   const CHAVE_SENHA = "dovale-admin-senha";
-  const CHAVE_TEXTOS = "dovale-textos-editados";
+  const CHAVE_TEXTOS = "dovale-textos-editados-v2";
   let sequencia = "";
   let painel = null, logado = false;
   async function hash(texto) {
@@ -1410,8 +1410,49 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     } catch (e) { return "simples:" + texto; }
   }
   function editaveis() {
-    return Array.from(document.querySelectorAll("main h1, main h2, main h3, main p, .hero-badge, footer"));
+    const sel = "main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .btn, main button, main a, main span, .hero-badge, footer, header nav a, .logo";
+    const todos = Array.from(document.querySelectorAll(sel)).filter((el) =>
+      !el.closest(".admin-painel") && !el.closest(".admin-barra") && el.textContent.trim().length > 0);
+    // sem aninhar: se o pai ja e editavel, o filho nao entra separado
+    return todos.filter((el) => !todos.some((outro) => outro !== el && outro.contains(el)));
   }
+  let fotoTextos = null;
+  function barraEdicao(mostrar) {
+    let barra = document.querySelector(".admin-barra");
+    if (!mostrar) { if (barra) barra.remove(); return; }
+    if (barra) return;
+    barra = document.createElement("div");
+    barra.className = "admin-barra";
+    barra.innerHTML = '<span>✏️ Editando textos</span>' +
+      '<button id="barraSalvar">💾 Salvar</button>' +
+      '<button id="barraCancelar">✕ Cancelar</button>';
+    document.body.appendChild(barra);
+    barra.querySelector("#barraSalvar").addEventListener("click", () => {
+      const salvos = {};
+      editaveis().forEach((el, i) => { salvos[i] = el.innerHTML; });
+      localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(salvos));
+      fotoTextos = null;
+      desligarEdicao();
+      alert("Textos salvos neste navegador. 💾");
+    });
+    barra.querySelector("#barraCancelar").addEventListener("click", () => {
+      if (fotoTextos) editaveis().forEach((el, i) => { if (fotoTextos[i] !== undefined) el.innerHTML = fotoTextos[i]; });
+      fotoTextos = null;
+      desligarEdicao();
+    });
+  }
+  function desligarEdicao() {
+    document.body.classList.remove("editando");
+    editaveis().forEach((el) => el.removeAttribute("contenteditable"));
+    barraEdicao(false);
+  }
+  // enquanto edita, clique em botao/link nao dispara a acao, so posiciona o cursor
+  document.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("editando")) return;
+    if (e.target.closest(".admin-barra") || e.target.closest(".admin-painel")) return;
+    const alvo = e.target.closest("a, button");
+    if (alvo) e.preventDefault();
+  }, true);
   function restaurarTextos() {
     try {
       const salvos = JSON.parse(localStorage.getItem(CHAVE_TEXTOS) || "{}");
@@ -1432,8 +1473,8 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   }
   function sairAdmin() {
     logado = false;
-    document.body.classList.remove("admin", "editando");
-    editaveis().forEach((el) => el.removeAttribute("contenteditable"));
+    document.body.classList.remove("admin");
+    desligarEdicao();
     const selo = document.querySelector(".admin-selo"); if (selo) selo.remove();
     if (window.__redesenharMural) window.__redesenharMural();
   }
@@ -1484,10 +1525,13 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     } else {
       document.getElementById("admEditar").addEventListener("click", () => {
         const ligando = !document.body.classList.contains("editando");
-        document.body.classList.toggle("editando", ligando);
-        editaveis().forEach((el) => ligando ? el.setAttribute("contenteditable", "true") : el.removeAttribute("contenteditable"));
-        aviso.textContent = ligando ? "Modo edição ligado: clica em qualquer título ou texto e escreve. Depois aperta Salvar textos." : "Modo edição desligado.";
-        if (ligando) fechar();
+        if (ligando) {
+          fotoTextos = {};
+          editaveis().forEach((el, i) => { fotoTextos[i] = el.innerHTML; el.setAttribute("contenteditable", "true"); });
+          document.body.classList.add("editando");
+          barraEdicao(true);
+          fechar();
+        } else { desligarEdicao(); aviso.textContent = "Modo edição desligado."; }
       });
       document.getElementById("admSalvarTextos").addEventListener("click", () => {
         const salvos = {};
