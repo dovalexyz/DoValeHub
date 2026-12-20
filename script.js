@@ -1,145 +1,105 @@
-// Relógio ao vivo
-const clock = document.getElementById("clock");
-function tick() {
-  clock.textContent = new Date().toLocaleTimeString("pt-BR");
-}
-tick();
-setInterval(tick, 1000);
+// Hub DoVale — base da reforma estrutural (menu, revelar, parallax, contagens)
+(function () {
+  "use strict";
+  var reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document.getElementById("year").textContent = new Date().getFullYear();
-
-// Brilho roxo seguindo o mouse
-const glow = document.getElementById("glow");
-addEventListener("pointermove", (e) => {
-  glow.style.left = e.clientX + "px";
-  glow.style.top = e.clientY + "px";
-});
-
-// Partículas roxas subindo
-const canvas = document.getElementById("particles");
-const ctx = canvas.getContext("2d");
-let W, H, parts = [];
-function resize() {
-  W = canvas.width = innerWidth;
-  H = canvas.height = innerHeight;
-}
-resize();
-addEventListener("resize", resize);
-for (let i = 0; i < 70; i++) {
-  parts.push({
-    x: Math.random() * innerWidth,
-    y: Math.random() * innerHeight,
-    r: Math.random() * 2.2 + 0.6,
-    s: Math.random() * 0.55 + 0.15,
-    o: Math.random() * 0.6 + 0.2,
-  });
-}
-(function draw() {
-  ctx.clearRect(0, 0, W, H);
-  for (const p of parts) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(192,132,252,${p.o})`;
-    ctx.shadowColor = "#a855f7";
-    ctx.shadowBlur = 8;
-    ctx.fill();
-    p.y -= p.s;
-    if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+  // ---------- menu mobile ----------
+  var btnMenu = document.getElementById("btnMenu");
+  var menu = document.getElementById("menu");
+  if (btnMenu && menu) {
+    btnMenu.addEventListener("click", function () {
+      var aberto = menu.classList.toggle("aberto");
+      btnMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
+      btnMenu.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    });
+    menu.addEventListener("click", function (e) {
+      if (e.target.closest("a")) {
+        menu.classList.remove("aberto");
+        btnMenu.setAttribute("aria-expanded", "false");
+      }
+    });
   }
-  requestAnimationFrame(draw);
+
+  // ---------- revelar ao rolar ----------
+  var revelaveis = document.querySelectorAll(".revelar");
+  if (reduzMovimento || !("IntersectionObserver" in window)) {
+    revelaveis.forEach(function (el) { el.classList.add("visivel"); });
+  } else {
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (entrada.isIntersecting) {
+          entrada.target.classList.add("visivel");
+          observador.unobserve(entrada.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    revelaveis.forEach(function (el) { observador.observe(el); });
+  }
+
+  // ---------- parallax leve no hero ----------
+  var arteHero = document.querySelector(".hero-arte");
+  var rodaHero = document.querySelector(".roda-hero");
+  if (!reduzMovimento && arteHero && window.matchMedia("(pointer: fine)").matches) {
+    var hero = document.querySelector(".hero");
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      arteHero.style.translate = (x * 16) + "px " + (y * 12) + "px";
+      if (rodaHero) rodaHero.style.translate = (x * -26) + "px " + (y * -18) + "px";
+    });
+    hero.addEventListener("pointerleave", function () {
+      arteHero.style.translate = "";
+      if (rodaHero) rodaHero.style.translate = "";
+    });
+  }
+
+  // ---------- contagens ----------
+  function preencher(caixa, alvo) {
+    if (!caixa) return;
+    var resto = Math.max(0, alvo.getTime() - Date.now());
+    var seg = Math.floor(resto / 1000);
+    var valores = {
+      dias: Math.floor(seg / 86400),
+      horas: Math.floor(seg % 86400 / 3600),
+      min: Math.floor(seg % 3600 / 60),
+      seg: seg % 60
+    };
+    Object.keys(valores).forEach(function (u) {
+      var el = caixa.querySelector('[data-u="' + u + '"]');
+      if (el) el.textContent = u === "dias" ? String(valores[u]) : String(valores[u]).padStart(2, "0");
+    });
+  }
+  function proximoDia24() {
+    var agora = new Date();
+    var alvo = new Date(agora.getFullYear(), agora.getMonth(), 24, 0, 0, 0);
+    if (alvo.getTime() <= agora.getTime()) {
+      alvo = new Date(agora.getFullYear(), agora.getMonth() + 1, 24, 0, 0, 0);
+    }
+    return alvo;
+  }
+  var caixaJjk = document.getElementById("contagemJjk");
+  var caixaDia24 = document.getElementById("contagemDia24");
+  var alvoJjk = new Date(2027, 9, 1, 0, 0, 0); // 1º de outubro de 2027
+  function tick() {
+    preencher(caixaJjk, alvoJjk);
+    preencher(caixaDia24, proximoDia24());
+  }
+  tick();
+  setInterval(tick, 1000);
 })();
 
-// Revelar ao rolar + barras de upgrade + contadores
-const io = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    e.target.classList.add("visible");
-    e.target.querySelectorAll(".bar-fill").forEach((b) => {
-      b.style.width = b.dataset.width + "%";
-    });
-    e.target.querySelectorAll("[data-count]").forEach((el) => {
-      const target = +el.dataset.count;
-      const t0 = performance.now();
-      (function count(now) {
-        const p = Math.min((now - t0) / 1300, 1);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(count);
-      })(t0);
-    });
-    io.unobserve(e.target);
+
+// Relógio ao vivo no topo + ano no rodapé
+(function relogio() {
+  var el = document.getElementById("clock");
+  function tick() {
+    if (el) el.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   }
-}, { threshold: 0.18 });
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-// Cards inclinando com o mouse (efeito 3D)
-document.querySelectorAll(".tilt").forEach((card) => {
-  card.addEventListener("pointermove", (e) => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
-  });
-  card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-});
-
-// Botão Adaptar, igual o Mahoraga
-const msgs = [
-  "Adaptando... fenômeno compreendido. A roda girou de verdade agora.",
-  "A roda girou. Nova forma desbloqueada. 💜",
-  "Adaptado. Quem pode, pode. 😎",
-];
-let adaptCount = 0;
-document.getElementById("adaptBtn").addEventListener("click", () => {
-  document.body.classList.toggle("adapted");
-  document.getElementById("adaptMsg").textContent = msgs[adaptCount++ % msgs.length];
-});
-
-// Medidores redondos
-setTimeout(() => {
-  document.querySelectorAll(".gauge").forEach((g) => {
-    g.style.setProperty("--p", g.dataset.pct);
-  });
-}, 500);
-
-// Frases do DoVale girando
-const frases = [
-  '"Quem pode, pode."',
-  '"Funciona não."',
-  '"Só faz o corre, beleza?"',
-  '"Pode voltar a dormir."',
-  '"Mais mod que GT 730 de 4 GB."',
-  '"Adaptando... fenômeno compreendido."',
-];
-const phraseEl = document.getElementById("phrase");
-const dotsEl = document.getElementById("phraseDots");
-frases.forEach((_, i) => {
-  const d = document.createElement("i");
-  if (i === 0) d.className = "on";
-  dotsEl.appendChild(d);
-});
-let fi = 0;
-setInterval(() => {
-  phraseEl.classList.add("fade");
-  setTimeout(() => {
-    fi = (fi + 1) % frases.length;
-    phraseEl.textContent = frases[fi];
-    phraseEl.classList.remove("fade");
-    dotsEl.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === fi));
-  }, 460);
-}, 3400);
-
-// Contagem regressiva pro dia 24
-const alvo = new Date("2026-12-24T10:24:00-03:00");
-function countdown() {
-  let diff = Math.max(0, alvo - new Date());
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor(diff / 3600000) % 24;
-  const m = Math.floor(diff / 60000) % 60;
-  const s = Math.floor(diff / 1000) % 60;
-  cdD.textContent = d; cdH.textContent = h; cdM.textContent = m; cdS.textContent = s;
-}
-countdown();
-setInterval(countdown, 1000);
+  tick(); setInterval(tick, 1000);
+  var ano = document.getElementById("year");
+  if (ano) ano.textContent = new Date().getFullYear();
+})();
 
 // Botão de tema: roxo, azul, verde, rosa, laranja
 const temas = ["", "theme-azul", "theme-verde", "theme-rosa", "theme-laranja"];
@@ -627,7 +587,7 @@ toTopBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }
 })();
 
 // Holofote nos cards seguindo o mouse
-document.querySelectorAll(".card,.quick").forEach((el) => {
+document.querySelectorAll(".peca,.projeto,.mural-card,.arte").forEach((el) => {
   el.addEventListener("pointermove", (e) => {
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
@@ -637,7 +597,7 @@ document.querySelectorAll(".card,.quick").forEach((el) => {
 
 // Som de clique estilo jogo nos botões
 let clickCtx = null;
-document.querySelectorAll("button,.btn,.quick").forEach((el) => {
+document.querySelectorAll("button,.botao,.links-grade a").forEach((el) => {
   el.addEventListener("click", () => {
     try {
       clickCtx = clickCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -760,7 +720,7 @@ document.getElementById("fireBtn").addEventListener("click", () => {
 
 // Clique estilo jogo em qualquer lugar da página
 addEventListener("pointerdown", (e) => {
-  if (e.target.closest("button,.btn,.quick")) return; // botões já têm o som deles
+  if (e.target.closest("button,.botao,.links-grade a")) return; // botões já têm o som deles
   try {
     clickCtx = clickCtx || new (window.AudioContext || window.webkitAudioContext)();
     const t = clickCtx.currentTime;
@@ -803,71 +763,29 @@ addEventListener("pointerdown", (e) => {
 })();
 
 
-// ===== Porte mobile: menu hambúrguer + easter egg por toques na logo =====
-(function(){
-  const menuBtn=document.getElementById("menuBtn");
-  const nav=document.getElementById("mainNav");
-  if(menuBtn&&nav){
-    menuBtn.addEventListener("click",()=>{
-      const aberto=nav.classList.toggle("open");
-      menuBtn.textContent=aberto?"✕":"☰";
-    });
-    nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
-      nav.classList.remove("open");menuBtn.textContent="☰";
-    }));
-    document.addEventListener("click",e=>{
-      if(nav.classList.contains("open")&&!e.target.closest(".topbar")){
-        nav.classList.remove("open");menuBtn.textContent="☰";
-      }
-    });
-  }
-  // Sem teclado no celular: tocar 5x rapidinho na logo chama o Mahoraga
-  let toques=0,ultimo=0;
-  const logo=document.querySelector(".logo");
-  if(logo)logo.addEventListener("click",()=>{
-    if(!window.matchMedia("(pointer: coarse)").matches)return; // desktop: só digitando mahoraga
-    const agora=Date.now();
-    toques=(agora-ultimo<900)?toques+1:1;
-    ultimo=agora;
-    if(toques>=5){
-      toques=0;
-      "mahoraga".split("").forEach(k=>dispatchEvent(new KeyboardEvent("keydown",{key:k})));
+// Logo: clique não volta ao topo; 5 toques rápidos no toque chamam o easter egg
+(function logoToques() {
+  var logo = document.querySelector(".marca");
+  if (!logo) return;
+  var toques = 0, ultimo = 0;
+  logo.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    var agora = Date.now();
+    toques = (agora - ultimo < 900) ? toques + 1 : 1;
+    ultimo = agora;
+    if (toques >= 5) {
+      toques = 0;
+      "mahoraga".split("").forEach(function (k) { dispatchEvent(new KeyboardEvent("keydown", { key: k })); });
     }
   });
-})();
-
-// Menu mobile novo: painel separado, fora da topbar
-(function(){
-  const btn=document.getElementById("menuBtn");
-  const nav=document.getElementById("mainNav");
-  if(!btn||!nav)return;
-  const painel=document.createElement("div");
-  painel.id="mobileMenu";
-  nav.querySelectorAll("a").forEach(a=>{
-    const link=document.createElement("a");
-    link.href=a.getAttribute("href");
-    link.textContent=a.textContent;
-    link.addEventListener("click",()=>{painel.classList.remove("open");btn.textContent="☰";});
-    painel.appendChild(link);
-  });
-  document.body.appendChild(painel);
-  btn.addEventListener("click",()=>{
-    const aberto=painel.classList.toggle("open");
-    btn.textContent=aberto?"✕":"☰";
-  });
-  document.addEventListener("click",e=>{
-    if(painel.classList.contains("open")&&!e.target.closest("#mobileMenu")&&!e.target.closest("#menuBtn")){
-      painel.classList.remove("open");btn.textContent="☰";
-    }
+  var rodapeBtn = document.getElementById("btnAdaptarRodape");
+  if (rodapeBtn) rodapeBtn.addEventListener("click", function () {
+    if (typeof contarAdaptacao === "function") contarAdaptacao(1);
+    if (typeof girarRoda === "function") girarRoda();
+    if (typeof somDaRoda === "function") somDaRoda();
   });
 })();
-
-// Logo não volta mais pro topo (isso é trabalho da bolinha); 5 toques seguem chamando o easter egg
-(function logoSemVoltar(){
-  const logo=document.querySelector(".logo");
-  if(logo)logo.addEventListener("click",e=>e.preventDefault());
-})();
-
 
 // ===== Recursos novos (2026-12-20): contador, visualizador, JJK, Konami, Ano Novo =====
 
@@ -927,21 +845,6 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     requestAnimationFrame(desenhar);
   }
   requestAnimationFrame(desenhar);
-})();
-
-// 3) Contagem Jujutsu Kaisen 4ª temporada (outubro de 2027)
-(function contagemJJK() {
-  const alvo = new Date(2027, 9, 1, 0, 0, 0); // 1º de outubro de 2027
-  const el = (id) => document.getElementById(id);
-  function tickJJK() {
-    let diff = Math.max(0, alvo - new Date());
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor(diff / 3600000) % 24;
-    const m = Math.floor(diff / 60000) % 60;
-    const s = Math.floor(diff / 1000) % 60;
-    if (el("jjkD")) { el("jjkD").textContent = d; el("jjkH").textContent = h; el("jjkM").textContent = m; el("jjkS").textContent = s; }
-  }
-  tickJJK(); setInterval(tickJJK, 1000);
 })();
 
 // 4) Segundo easter egg: código Konami -> confete roxo + bonequinho dançando
@@ -1029,7 +932,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     document.body.classList.toggle("theme-ano-novo", ligar);
     if (ligar) {
       const banner = document.getElementById("anoNovoBanner");
-      if (banner) banner.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (banner && banner.scrollIntoView) banner.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   });
   const el = (id) => document.getElementById(id);
@@ -1321,7 +1224,7 @@ try {
     canvas.className = "lasers-canvas";
     canvas.width = innerWidth; canvas.height = innerHeight;
     document.body.appendChild(canvas);
-    requestAnimationFrame(() => canvas.classList.add("ativo"));
+    const _cv = canvas; requestAnimationFrame(() => { if (_cv.isConnected) _cv.classList.add("ativo"); });
     const ctx = canvas.getContext("2d");
     const cores = ["#e879f9", "#a855f7", "#22d3ee", "#f472b6", "#facc15", "#4ade80"];
     function desenhar(t) {
@@ -1402,7 +1305,7 @@ try {
     confeteContinuo();
     disco = document.createElement("div"); disco.className = "disco-ball";
     document.body.appendChild(disco);
-    requestAnimationFrame(() => disco.classList.add("ativo"));
+    const _disco = disco; requestAnimationFrame(() => { if (_disco.isConnected) _disco.classList.add("ativo"); });
     flash = document.createElement("div"); flash.className = "festa-flash";
     document.body.appendChild(flash);
     intervalos.push(setInterval(() => { flash.classList.remove("pisca"); void flash.offsetWidth; flash.classList.add("pisca"); }, 1580));
@@ -1444,9 +1347,9 @@ try {
 // editar texto e mover elementos, que o admin aciona dentro do iframe,
 // mais a aplicação dos textos/posições salvos (banco ou navegador).
 (function hubEditor() {
-  const CHAVE_TEXTOS = "dovale-textos-editados-v3";
+  const CHAVE_TEXTOS = "dovale-textos-editados-v4";
   const CHAVE_TEXTOS_ANTIGA = "dovale-textos-editados-v2";
-  const CHAVE_POS = "hub-posicoes";
+  const CHAVE_POS = "hub-posicoes-v2";
   // callbacks que o admin.html pode definir para salvar no banco;
   // sem callback, salva no navegador (modo local)
   const ganchos = { salvarTextos: null, salvarPosicoes: null };
@@ -1469,20 +1372,20 @@ try {
 
   // ---------- Textos editáveis ----------
   function editaveis() {
-    const sel = "main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .btn, main button, main a, main span, .hero-badge, footer, header nav a, .logo";
+    const sel = "main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .botao, main button, main a, main span, main .etiqueta, main .adesivo, footer p, header nav a, header .marca span";
     const todos = Array.from(document.querySelectorAll(sel)).filter((el) =>
-      !el.closest(".admin-barra") && !el.closest("#muralGrid") && !el.closest("#canalExtra") &&
+      !el.closest(".admin-barra") && !el.closest("#muralGrid") && !el.closest("#canalExtra") && !el.closest(".jogo-arena") && !el.closest(".contagem") && el.id !== "trackDesc" && el.id !== "adaptCounterText" && el.id !== "adaptMsg" && el.id !== "heroBadge" &&
       el.id !== "typed" && el.textContent.trim().length > 0);
     // sem aninhar: se o pai já é editável, o filho não entra separado
     return todos.filter((el) => !todos.some((outro) => outro !== el && outro.contains(el)));
   }
   function coletarTextos() {
-    const salvos = {};
+    const salvos = { __versao: "v2" };
     editaveis().forEach((el) => { salvos[caminhoEl(el)] = el.innerHTML; });
     return salvos;
   }
   function aplicarTextos(salvos) {
-    if (!salvos || typeof salvos !== "object") return;
+    if (!salvos || typeof salvos !== "object" || salvos.__versao !== "v2") return;
     Object.keys(salvos).forEach((cam) => {
       const el = porCaminho(cam);
       if (el && typeof salvos[cam] === "string") el.innerHTML = salvos[cam];
@@ -1493,8 +1396,7 @@ try {
       const bruto = localStorage.getItem(CHAVE_TEXTOS);
       if (bruto) { aplicarTextos(JSON.parse(bruto)); return; }
       // migração do formato antigo (por número de ordem)
-      const antigo = JSON.parse(localStorage.getItem(CHAVE_TEXTOS_ANTIGA) || "{}");
-      editaveis().forEach((el, i) => { if (antigo[i] !== undefined) el.innerHTML = antigo[i]; });
+      // formato antigo era do estilo anterior: não reaplica na estrutura nova
     } catch (e) {}
   }
   let fotoTextos = null;
@@ -1543,9 +1445,9 @@ try {
   }, true);
 
   // ---------- Mover elementos ----------
-  const SEL_MOVIVEL = "header, header .logo, header nav a, .theme-btn, .clock, main section, main article, main figure, main .card, main .glass, main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .btn, main button, main a, main img, main .stat, main .quick, main .t-item, main .mural-card, main input, footer, .hero-badge";
+  const SEL_MOVIVEL = "header, header .marca, header nav a, header .acao-btn, main section, main article, main figure, main .peca, main .projeto, main .arte, main .video-card, main .player, main .jogo-box, main .mural-card, main .links-grade a, main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .botao, main button, main a, main img, main input, footer";
   let posicoes = {};
-  try { posicoes = JSON.parse(localStorage.getItem(CHAVE_POS) || "{}") || {}; } catch (e) { posicoes = {}; }
+  try { posicoes = JSON.parse(localStorage.getItem(CHAVE_POS) || "{}") || {}; if (posicoes.__versao !== "v2") posicoes = {}; } catch (e) { posicoes = {}; }
   let fotoPosicoes = null, moverSujo = false, arrastando = null, alvoAtual = null;
   function aplicarPosicoes() {
     document.querySelectorAll("[data-movido]").forEach((el) => {
@@ -1553,6 +1455,7 @@ try {
       el.removeAttribute("data-movido");
     });
     Object.keys(posicoes).forEach((cam) => {
+      if (cam === "__versao") return;
       const p = posicoes[cam];
       if (!p || (!p.x && !p.y)) return;
       const el = porCaminho(cam);
@@ -1560,7 +1463,7 @@ try {
     });
   }
   function definirPosicoes(novas) {
-    posicoes = (novas && typeof novas === "object") ? novas : {};
+    posicoes = (novas && typeof novas === "object" && novas.__versao === "v2") ? novas : {};
     aplicarPosicoes();
   }
   // conteúdo dinâmico (mural, vídeos do canal) entra depois: reaplica as posições
@@ -1572,7 +1475,7 @@ try {
   }).observe(document.body, { childList: true, subtree: true });
   function elementoMovivel(alvo) {
     if (!alvo || !alvo.closest) return null;
-    if (alvo.closest(".admin-barra, #mobileMenu, .wheel-wrap, #mahoraga-parede, .confete-canvas, .bonequinho-danca, .progress, .to-top")) return null;
+    if (alvo.closest(".admin-barra, .wheel-wrap, #mahoraga-parede, .confete-canvas, .lasers-canvas, .bonequinho-danca, .scroll-progress, .to-top, .jogo-arena")) return null;
     return alvo.closest(SEL_MOVIVEL);
   }
   function barraMover(mostrar) {
@@ -1588,7 +1491,7 @@ try {
       '<button id="moverSair">🚪 Sair</button>';
     document.body.appendChild(barra);
     barra.querySelector("#moverSalvar").addEventListener("click", async () => {
-      const limpas = {};
+      const limpas = { __versao: "v2" };
       Object.keys(posicoes).forEach((k) => { if (posicoes[k].x || posicoes[k].y) limpas[k] = posicoes[k]; });
       posicoes = limpas;
       try { localStorage.setItem(CHAVE_POS, JSON.stringify(posicoes)); } catch (e) {}
@@ -1698,11 +1601,11 @@ try {
       .then(({ data, error }) => {
         if (error || !data) return;
         data.forEach((linha) => {
-          if (linha.chave === "textos" && linha.valor && Object.keys(linha.valor).length) {
+          if (linha.chave === "textos" && linha.valor && linha.valor.__versao === "v2") {
             aplicarTextos(linha.valor);
             try { localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(linha.valor)); } catch (e) {}
           }
-          if (linha.chave === "posicoes" && linha.valor && Object.keys(linha.valor).length) {
+          if (linha.chave === "posicoes" && linha.valor && linha.valor.__versao === "v2") {
             definirPosicoes(linha.valor);
             try { localStorage.setItem(CHAVE_POS, JSON.stringify(linha.valor)); } catch (e) {}
           }
