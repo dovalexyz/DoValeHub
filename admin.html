@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do DoVale — Painel Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+
+<!-- ===== Tela de login ===== -->
+<section id="telaLogin" class="login-wrap">
+  <div class="login-caixa">
+    <img src="logo.png" alt="" class="login-logo">
+    <h1>🛡️ Área do DoVale</h1>
+    <p class="sub">Painel de administração do Hub. Só o dono entra aqui.</p>
+    <div id="avisoConfig" class="aviso-config" hidden>
+      ⚠️ O Supabase ainda não foi configurado (chaves vazias no <strong>config.js</strong>).
+      Segue o passo a passo do arquivo <strong>LEIA-ME-SUPABASE.txt</strong>.
+      Enquanto isso, dá pra testar o painel no modo local aqui embaixo.
+    </div>
+    <form id="formLogin">
+      <label>E-mail do admin
+        <input type="email" id="loginEmail" autocomplete="username" placeholder="seu@email.com">
+      </label>
+      <label>Senha
+        <input type="password" id="loginSenha" autocomplete="current-password" placeholder="Sua senha do Supabase">
+      </label>
+      <button type="submit" class="btn btn-primary" id="btnEntrar">Entrar</button>
+      <p class="aviso" id="loginAviso"></p>
+    </form>
+    <button class="btn btn-ghost" id="btnLocal">🧪 Entrar em modo local (teste, sem banco)</button>
+    <p class="nota">No modo local, edições e moderação valem só neste navegador.
+    Com o Supabase ligado, valem pra todo visitante do site.</p>
+  </div>
+</section>
+
+<!-- ===== Painel ===== -->
+<section id="telaPainel" hidden>
+  <header class="topo">
+    <div class="topo-titulo"><img src="logo.png" alt=""> <strong>Painel do DoVale</strong>
+      <span class="selo" id="seloModo">modo local</span></div>
+    <div class="topo-acoes">
+      <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">🌐 Abrir o site</a>
+      <button class="btn btn-ghost" id="btnSair">🚪 Sair</button>
+    </div>
+  </header>
+
+  <nav class="abas">
+    <button class="aba ativa" data-aba="editor">🎨 Editor visual</button>
+    <button class="aba" data-aba="mural">💬 Mural de recados</button>
+  </nav>
+
+  <!-- Editor visual -->
+  <div id="aba-editor" class="aba-conteudo">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnEditar">✏️ Editar textos</button>
+      <button class="btn btn-primary" id="btnMover">🧲 Mover elementos</button>
+      <button class="btn" id="btnRestaurarTextos">↩️ Restaurar textos originais</button>
+      <button class="btn" id="btnRecarregar">🔄 Recarregar site</button>
+      <span class="toolbar-aviso" id="editorAviso"></span>
+    </div>
+    <p class="dica">O site de verdade tá aqui embaixo. Ativa um modo e mexe direto nele:
+    editar texto clicando e escrevendo, ou arrastar qualquer card/elemento.
+    A barra de salvar aparece dentro do próprio site. Shift arrastando encaixa de 10 em 10px,
+    duplo clique devolve o elemento pro lugar.</p>
+    <iframe id="frameSite" title="Pré-visualização do Hub do DoVale"></iframe>
+  </div>
+
+  <!-- Moderação do mural -->
+  <div id="aba-mural" class="aba-conteudo" hidden>
+    <div class="toolbar">
+      <button class="btn" id="btnAtualizarMural">🔄 Atualizar lista</button>
+      <button class="btn btn-perigo" id="btnLimparMural">🧹 Apagar todos os recados</button>
+      <span class="toolbar-aviso" id="muralAviso"></span>
+    </div>
+    <div id="muralLista" class="mural-lista"></div>
+  </div>
+</section>
+
+<script src="config.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

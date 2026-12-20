@@ -1,0 +1,57 @@
+HUB DO DOVALE — COMO LIGAR O BANCO DE DADOS (SUPABASE)
+========================================================
+
+O que isso faz: o mural vira compartilhado de verdade (todo mundo
+vê os recados de todo mundo), só você apaga recado entrando no
+painel admin, e os textos/posições que você editar no painel
+aparecem pra qualquer visitante do site. Tudo grátis.
+
+PASSO A PASSO (uns 5 minutos)
+-----------------------------
+1. Cria a conta e um projeto grátis em https://supabase.com
+   (pode entrar com a conta do GitHub mesmo).
+   Na criação do projeto ele pede uma senha do banco de dados:
+   inventa uma forte e guarda, mas ela não é a senha do painel.
+
+2. Dentro do projeto, abre "SQL Editor" no menu da esquerda,
+   clica em "New query", cola TODO o conteúdo do arquivo
+   supabase-setup.sql (que tá nesta mesma pasta) e clica em "Run".
+   Isso cria as tabelas do mural e das configurações, já com as
+   regras de segurança.
+
+3. Cria seu usuário de admin:
+   Authentication > Users > "Add user" > "Create new user".
+   Coloca seu e-mail e uma senha forte. Se aparecer a opção
+   "Auto Confirm User", marca ela.
+   É com esse e-mail e essa senha que você entra no admin.html.
+   Não manda essa senha pra ninguém, nem pro Mahoraga.
+
+4. Pega as chaves do projeto:
+   Project Settings (engrenagem) > API.
+   Copia a "Project URL" e a chave "anon public".
+
+5. Abre o arquivo config.js (nesta pasta) e cola as duas:
+   SUPABASE_URL: "cole a Project URL aqui",
+   SUPABASE_ANON_KEY: "cole a anon public aqui",
+
+   Pode colar sem medo: a anon key é PÚBLICA por design, ela foi
+   feita pra ficar no site. Quem protege os dados são as regras
+   de segurança do banco (visitante só lê e deixa recado; apagar
+   e editar só quem estiver logado como admin).
+
+6. Pronto. Abre o admin.html, entra com seu e-mail e senha, e o
+   selo no topo vai mostrar "banco ligado".
+
+COMO TESTAR ANTES DE LIGAR O BANCO
+----------------------------------
+Abre o admin.html e clica em "Entrar em modo local (teste)".
+O editor visual e a moderação funcionam igual, só que salvando
+neste navegador. Quando as chaves entrarem no config.js, o mesmo
+painel passa a salvar no banco.
+
+ONDE FICA O PAINEL
+------------------
+admin.html, na mesma pasta do site. Depois de publicado, o
+endereço vai ser dovalexyz.github.io/DoValeHub/admin.html
+Não tem link pra ele no site público, e mesmo se alguém achar o
+endereço, sem seu login não consegue mexer em nada.

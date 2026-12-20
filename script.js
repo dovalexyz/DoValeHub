@@ -1197,6 +1197,15 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   });
 })();
 
+// ===== Supabase (banco do Hub) — só liga se o config.js tiver as chaves =====
+window.HubSupabase = null;
+try {
+  const cfg = window.HUB_CONFIG || {};
+  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase && window.supabase.createClient) {
+    window.HubSupabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  }
+} catch (e) { window.HubSupabase = null; }
+
 // ===== Mural de recados (com filtro de palavreado) =====
 (function mural() {
   const form = document.getElementById("muralForm");
@@ -1217,15 +1226,31 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   }
   function salvar(lista) { try { localStorage.setItem(CHAVE, JSON.stringify(lista.slice(0, 60))); } catch (e) {} }
   function escapar(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+  let listaRemota = null; // recados vindos do banco (quando o Supabase está ligado)
   function desenhar() {
-    const lista = carregar();
-    grid.innerHTML = lista.map((r, i) =>
-      '<div class="mural-card">' + (document.body.classList.contains("admin") ? '<button class="mural-apagar" data-i="' + i + '" title="Apagar este recado" aria-label="Apagar este recado">✕</button>' : '') + '<strong>' + escapar(r.nome) + "</strong><p>" + escapar(r.msg) + "</p><small>" + escapar(r.data || "") + "</small></div>"
+    const lista = listaRemota || carregar();
+    if (!lista.length) {
+      grid.innerHTML = '<div class="mural-card"><strong>Mural novinho ✨</strong><p>Seja a primeira pessoa a deixar um recado aqui.</p></div>';
+      return;
+    }
+    grid.innerHTML = lista.map((r) =>
+      '<div class="mural-card"><strong>' + escapar(r.nome) + "</strong><p>" + escapar(r.msg) + "</p><small>" + escapar(r.data || "") + "</small></div>"
     ).join("");
-    grid.querySelectorAll(".mural-apagar").forEach((b) => b.addEventListener("click", () => {
-      const l = carregar(); l.splice(+b.dataset.i, 1); salvar(l); desenhar();
-      aviso.className = "mural-aviso ok"; aviso.textContent = "Recado apagado do mural. 🗑️";
-    }));
+  }
+  async function carregarRemoto() {
+    if (!window.HubSupabase) return false;
+    try {
+      const { data, error } = await window.HubSupabase
+        .from("mural").select("id, nome, recado, created_at")
+        .order("created_at", { ascending: false }).limit(60);
+      if (error || !data) return false;
+      listaRemota = data.map((r) => ({
+        nome: r.nome, msg: r.recado,
+        data: new Date(r.created_at).toLocaleDateString("pt-BR"),
+      }));
+      desenhar();
+      return true;
+    } catch (e) { return false; }
   }
   // filtro: normaliza acento, leetspeak e espacos pra ninguem disfarcar palavreado
   const proibidas = ["caralho","porra","puta","puto","merda","bosta","foda","foder","fodase","cuzao","buceta","pica","piroca","rola","xoxota","viado","bicha","corno","arrombado","desgracado","filhodaputa","fdp","vtnc","vsf","pqp","krl","cacete","bucet","pau no cu","tomar no cu","vai se foder","se fode","otario","idiota","imbecil","retardado","nazista","hitler","macaco preto","preto fedido","se mata","suicid","cu","bct","kct","prr","crl","fdc","arrombada","vadia","piranha","galinha","safada","safado","tesao","sexo","nudes","onlyfans","aposta","cassino","bet365","pix gratis","ganhe dinheiro"];
@@ -1257,16 +1282,33 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
       form.classList.remove("treme"); void form.offsetWidth; form.classList.add("treme");
       return;
     }
-    const lista = carregar();
-    lista.unshift({ nome: nome, msg: texto, data: new Date().toLocaleDateString("pt-BR") });
-    salvar(lista); desenhar();
     ultimoEnvio = Date.now();
     document.getElementById("muralMsg").value = "";
     aviso.textContent = "Recado marcado no mural! Valeu pela visita. 💜";
     aviso.classList.add("ok");
+    if (window.HubSupabase) {
+      // mostra na hora e confirma com o banco em seguida
+      if (!listaRemota) listaRemota = [];
+      listaRemota.unshift({ nome: nome, msg: texto, data: new Date().toLocaleDateString("pt-BR") });
+      desenhar();
+      window.HubSupabase.from("mural").insert({ nome: nome, recado: texto })
+        .then(({ error }) => {
+          if (error) {
+            aviso.className = "mural-aviso erro";
+            aviso.textContent = "Ih, o recado não chegou no banco. Tenta de novo daqui a pouco. 😅";
+          }
+          carregarRemoto();
+        })
+        .catch(() => carregarRemoto());
+    } else {
+      const lista = carregar();
+      lista.unshift({ nome: nome, msg: texto, data: new Date().toLocaleDateString("pt-BR") });
+      salvar(lista); desenhar();
+    }
   });
   desenhar();
-  window.__redesenharMural = desenhar;
+  carregarRemoto();
+  window.__redesenharMural = () => { desenhar(); carregarRemoto(); };
 })();
 
 // ===== Modo Festa: rave roxa com lasers =====
@@ -1397,187 +1439,289 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   addEventListener("resize", () => { if (canvas) { canvas.width = innerWidth; canvas.height = innerHeight; } });
 })();
 
-// ===== Painel de administracao secreto (digite: dovaleadmin) =====
-(function painelAdmin() {
-  const CHAVE_SENHA = "dovale-admin-senha";
-  const CHAVE_TEXTOS = "dovale-textos-editados-v2";
-  let sequencia = "";
-  let painel = null, logado = false;
-  async function hash(texto) {
-    try {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("hub-dovale:" + texto));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-    } catch (e) { return "simples:" + texto; }
+// ===== Motor do editor visual (usado pelo painel admin separado) =====
+// O painel em si mora no admin.html. Aqui ficam só as ferramentas de
+// editar texto e mover elementos, que o admin aciona dentro do iframe,
+// mais a aplicação dos textos/posições salvos (banco ou navegador).
+(function hubEditor() {
+  const CHAVE_TEXTOS = "dovale-textos-editados-v3";
+  const CHAVE_TEXTOS_ANTIGA = "dovale-textos-editados-v2";
+  const CHAVE_POS = "hub-posicoes";
+  // callbacks que o admin.html pode definir para salvar no banco;
+  // sem callback, salva no navegador (modo local)
+  const ganchos = { salvarTextos: null, salvarPosicoes: null };
+
+  function caminhoEl(el) {
+    const partes = [];
+    let atual = el;
+    while (atual && atual !== document.body) {
+      const pai = atual.parentElement;
+      if (!pai) break;
+      const irmaos = Array.from(pai.children).filter((c) => c.tagName === atual.tagName);
+      partes.unshift(atual.tagName.toLowerCase() + ":nth-of-type(" + (irmaos.indexOf(atual) + 1) + ")");
+      atual = pai;
+    }
+    return partes.join(">");
   }
+  function porCaminho(cam) {
+    try { return document.body.querySelector(":scope > " + cam); } catch (e) { return null; }
+  }
+
+  // ---------- Textos editáveis ----------
   function editaveis() {
     const sel = "main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .btn, main button, main a, main span, .hero-badge, footer, header nav a, .logo";
     const todos = Array.from(document.querySelectorAll(sel)).filter((el) =>
-      !el.closest(".admin-painel") && !el.closest(".admin-barra") && el.textContent.trim().length > 0);
-    // sem aninhar: se o pai ja e editavel, o filho nao entra separado
+      !el.closest(".admin-barra") && !el.closest("#muralGrid") && !el.closest("#canalExtra") &&
+      el.id !== "typed" && el.textContent.trim().length > 0);
+    // sem aninhar: se o pai já é editável, o filho não entra separado
     return todos.filter((el) => !todos.some((outro) => outro !== el && outro.contains(el)));
+  }
+  function coletarTextos() {
+    const salvos = {};
+    editaveis().forEach((el) => { salvos[caminhoEl(el)] = el.innerHTML; });
+    return salvos;
+  }
+  function aplicarTextos(salvos) {
+    if (!salvos || typeof salvos !== "object") return;
+    Object.keys(salvos).forEach((cam) => {
+      const el = porCaminho(cam);
+      if (el && typeof salvos[cam] === "string") el.innerHTML = salvos[cam];
+    });
+  }
+  function aplicarTextosLocais() {
+    try {
+      const bruto = localStorage.getItem(CHAVE_TEXTOS);
+      if (bruto) { aplicarTextos(JSON.parse(bruto)); return; }
+      // migração do formato antigo (por número de ordem)
+      const antigo = JSON.parse(localStorage.getItem(CHAVE_TEXTOS_ANTIGA) || "{}");
+      editaveis().forEach((el, i) => { if (antigo[i] !== undefined) el.innerHTML = antigo[i]; });
+    } catch (e) {}
   }
   let fotoTextos = null;
   function barraEdicao(mostrar) {
-    let barra = document.querySelector(".admin-barra");
+    let barra = document.querySelector(".admin-barra-editar");
     if (!mostrar) { if (barra) barra.remove(); return; }
     if (barra) return;
     barra = document.createElement("div");
-    barra.className = "admin-barra";
+    barra.className = "admin-barra admin-barra-editar";
     barra.innerHTML = '<span>✏️ Editando textos</span>' +
       '<button id="barraSalvar">💾 Salvar</button>' +
       '<button id="barraCancelar">✕ Cancelar</button>';
     document.body.appendChild(barra);
-    barra.querySelector("#barraSalvar").addEventListener("click", () => {
-      const salvos = {};
-      editaveis().forEach((el, i) => { salvos[i] = el.innerHTML; });
-      localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(salvos));
+    barra.querySelector("#barraSalvar").addEventListener("click", async () => {
+      const salvos = coletarTextos();
+      try { localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(salvos)); } catch (e) {}
       fotoTextos = null;
       desligarEdicao();
-      alert("Textos salvos neste navegador. 💾");
+      if (ganchos.salvarTextos) await ganchos.salvarTextos(salvos);
+      else alert("Textos salvos neste navegador. 💾");
     });
     barra.querySelector("#barraCancelar").addEventListener("click", () => {
-      if (fotoTextos) editaveis().forEach((el, i) => { if (fotoTextos[i] !== undefined) el.innerHTML = fotoTextos[i]; });
+      if (fotoTextos) aplicarTextos(fotoTextos);
       fotoTextos = null;
       desligarEdicao();
     });
+  }
+  function ligarEdicao() {
+    desligarMover(true);
+    fotoTextos = coletarTextos();
+    editaveis().forEach((el) => el.setAttribute("contenteditable", "true"));
+    document.body.classList.add("editando");
+    barraEdicao(true);
   }
   function desligarEdicao() {
     document.body.classList.remove("editando");
     editaveis().forEach((el) => el.removeAttribute("contenteditable"));
     barraEdicao(false);
   }
-  // enquanto edita, clique em botao/link nao dispara a acao, so posiciona o cursor
+  // enquanto edita, clique em botão/link não dispara a ação, só posiciona o cursor
   document.addEventListener("click", (e) => {
     if (!document.body.classList.contains("editando")) return;
-    if (e.target.closest(".admin-barra") || e.target.closest(".admin-painel")) return;
+    if (e.target.closest(".admin-barra")) return;
     const alvo = e.target.closest("a, button");
     if (alvo) e.preventDefault();
   }, true);
-  function restaurarTextos() {
-    try {
-      const salvos = JSON.parse(localStorage.getItem(CHAVE_TEXTOS) || "{}");
-      editaveis().forEach((el, i) => { if (salvos[i] !== undefined) el.innerHTML = salvos[i]; });
-    } catch (e) {}
+
+  // ---------- Mover elementos ----------
+  const SEL_MOVIVEL = "header, header .logo, header nav a, .theme-btn, .clock, main section, main article, main figure, main .card, main .glass, main h1, main h2, main h3, main h4, main p, main li, main small, main strong, main .tag, main .btn, main button, main a, main img, main .stat, main .quick, main .t-item, main .mural-card, main input, footer, .hero-badge";
+  let posicoes = {};
+  try { posicoes = JSON.parse(localStorage.getItem(CHAVE_POS) || "{}") || {}; } catch (e) { posicoes = {}; }
+  let fotoPosicoes = null, moverSujo = false, arrastando = null, alvoAtual = null;
+  function aplicarPosicoes() {
+    document.querySelectorAll("[data-movido]").forEach((el) => {
+      el.style.translate = "";
+      el.removeAttribute("data-movido");
+    });
+    Object.keys(posicoes).forEach((cam) => {
+      const p = posicoes[cam];
+      if (!p || (!p.x && !p.y)) return;
+      const el = porCaminho(cam);
+      if (el) { el.style.translate = p.x + "px " + p.y + "px"; el.setAttribute("data-movido", "1"); }
+    });
   }
-  restaurarTextos();
-  function fechar() { if (painel) { painel.classList.remove("aberto"); setTimeout(() => { painel.remove(); painel = null; }, 360); } }
-  function entrarAdmin() {
-    logado = true;
-    document.body.classList.add("admin");
-    if (!document.querySelector(".admin-selo")) {
-      const selo = document.createElement("div");
-      selo.className = "admin-selo"; selo.textContent = "🛡️ MODO ADMIN";
-      document.body.appendChild(selo);
-    }
-    if (window.__redesenharMural) window.__redesenharMural();
+  function definirPosicoes(novas) {
+    posicoes = (novas && typeof novas === "object") ? novas : {};
+    aplicarPosicoes();
   }
-  function sairAdmin() {
-    logado = false;
-    document.body.classList.remove("admin");
+  // conteúdo dinâmico (mural, vídeos do canal) entra depois: reaplica as posições
+  let reaplicarTimer = null;
+  new MutationObserver(() => {
+    if (arrastando) return;
+    clearTimeout(reaplicarTimer);
+    reaplicarTimer = setTimeout(aplicarPosicoes, 250);
+  }).observe(document.body, { childList: true, subtree: true });
+  function elementoMovivel(alvo) {
+    if (!alvo || !alvo.closest) return null;
+    if (alvo.closest(".admin-barra, #mobileMenu, .wheel-wrap, #mahoraga-parede, .confete-canvas, .bonequinho-danca, .progress, .to-top")) return null;
+    return alvo.closest(SEL_MOVIVEL);
+  }
+  function barraMover(mostrar) {
+    let barra = document.querySelector(".admin-barra-mover");
+    if (!mostrar) { if (barra) barra.remove(); return; }
+    if (barra) return;
+    barra = document.createElement("div");
+    barra.className = "admin-barra admin-barra-mover";
+    barra.innerHTML = '<span>🧲 Movendo elementos</span>' +
+      '<button id="moverSalvar">💾 Salvar posições</button>' +
+      '<button id="moverCancelar">✕ Cancelar</button>' +
+      '<button id="moverResetar">↩️ Resetar tudo</button>' +
+      '<button id="moverSair">🚪 Sair</button>';
+    document.body.appendChild(barra);
+    barra.querySelector("#moverSalvar").addEventListener("click", async () => {
+      const limpas = {};
+      Object.keys(posicoes).forEach((k) => { if (posicoes[k].x || posicoes[k].y) limpas[k] = posicoes[k]; });
+      posicoes = limpas;
+      try { localStorage.setItem(CHAVE_POS, JSON.stringify(posicoes)); } catch (e) {}
+      fotoPosicoes = JSON.parse(JSON.stringify(posicoes));
+      moverSujo = false;
+      if (ganchos.salvarPosicoes) await ganchos.salvarPosicoes(posicoes);
+      else alert("Posições salvas neste navegador. Dá F5 pra ver elas voltando. 💾");
+    });
+    barra.querySelector("#moverCancelar").addEventListener("click", () => {
+      posicoes = fotoPosicoes ? JSON.parse(JSON.stringify(fotoPosicoes)) : {};
+      moverSujo = false;
+      aplicarPosicoes();
+      desligarMover();
+    });
+    barra.querySelector("#moverResetar").addEventListener("click", async () => {
+      if (!confirm("Voltar TODOS os elementos pro lugar original?")) return;
+      posicoes = {};
+      try { localStorage.removeItem(CHAVE_POS); } catch (e) {}
+      fotoPosicoes = {};
+      moverSujo = false;
+      aplicarPosicoes();
+      if (ganchos.salvarPosicoes) await ganchos.salvarPosicoes({});
+    });
+    barra.querySelector("#moverSair").addEventListener("click", () => {
+      if (moverSujo && !confirm("Você moveu coisas e não salvou. Sair e descartar essas mudanças?")) return;
+      if (moverSujo) { posicoes = fotoPosicoes ? JSON.parse(JSON.stringify(fotoPosicoes)) : {}; aplicarPosicoes(); }
+      moverSujo = false;
+      desligarMover();
+    });
+  }
+  function ligarMover() {
     desligarEdicao();
-    const selo = document.querySelector(".admin-selo"); if (selo) selo.remove();
-    if (window.__redesenharMural) window.__redesenharMural();
+    fotoPosicoes = JSON.parse(JSON.stringify(posicoes));
+    moverSujo = false;
+    document.body.classList.add("movendo");
+    barraMover(true);
   }
-  function abrir() {
-    if (painel) return;
-    const temSenha = !!localStorage.getItem(CHAVE_SENHA);
-    painel = document.createElement("div");
-    painel.className = "admin-painel";
-    if (!logado) {
-      painel.innerHTML = '<div class="admin-caixa"><h3>🛡️ Área do DoVale</h3><p class="admin-sub">' +
-        (temSenha ? "Digita sua senha de admin pra entrar." : "Primeira vez aqui: cria sua senha de admin. Guarda bem, é ela que libera o painel.") +
-        '</p><input type="password" id="adminSenha" placeholder="Senha de admin" autocomplete="off">' +
-        '<button class="btn btn-primary" id="adminEntrar" style="width:100%">' + (temSenha ? "Entrar" : "Criar senha e entrar") + '</button>' +
-        '<p class="admin-aviso" id="adminAviso"></p>' +
-        '<button class="btn admin-fechar" id="adminFechar">Fechar</button></div>';
-    } else {
-      painel.innerHTML = '<div class="admin-caixa"><h3>🛡️ Painel do DoVale</h3><p class="admin-sub">Você tá no comando. Os ✕ do mural só aparecem pra você agora.</p>' +
-        '<div class="admin-grade">' +
-        '<button class="btn" id="admEditar">✏️ Editar textos ao vivo</button>' +
-        '<button class="btn" id="admSalvarTextos">💾 Salvar textos</button>' +
-        '<button class="btn" id="admRestaurarTextos">↩️ Restaurar textos</button>' +
-        '<button class="btn" id="admLimparMural">🧹 Limpar mural</button>' +
-        '<button class="btn" id="admZerarContadores">🌀 Zerar contadores</button>' +
-        '<button class="btn" id="admTrocarSenha">🔑 Trocar senha</button>' +
-        '<button class="btn" id="admFesta">🪩 Ligar/desligar festa</button>' +
-        '<button class="btn" id="admSair">🚪 Sair do admin</button>' +
-        '</div><p class="admin-aviso" id="adminAviso"></p>' +
-        '<button class="btn admin-fechar" id="adminFechar">Fechar painel</button></div>';
+  function desligarMover(descartar) {
+    if (descartar && moverSujo) {
+      posicoes = fotoPosicoes ? JSON.parse(JSON.stringify(fotoPosicoes)) : {};
+      aplicarPosicoes();
     }
-    document.body.appendChild(painel);
-    requestAnimationFrame(() => painel.classList.add("aberto"));
-    painel.addEventListener("click", (e) => { if (e.target === painel) fechar(); });
-    document.getElementById("adminFechar").addEventListener("click", fechar);
-    const aviso = document.getElementById("adminAviso");
-    if (!logado) {
-      const campo = document.getElementById("adminSenha");
-      campo.focus();
-      async function tentar() {
-        const senha = campo.value;
-        if (senha.length < 4) { aviso.textContent = "Senha de pelo menos 4 letras/números, mn."; return; }
-        const h = await hash(senha);
-        if (!temSenha) { localStorage.setItem(CHAVE_SENHA, h); entrarAdmin(); fechar(); setTimeout(abrir, 380); }
-        else if (h === localStorage.getItem(CHAVE_SENHA)) { entrarAdmin(); fechar(); setTimeout(abrir, 380); }
-        else { aviso.textContent = "Senha errada. O Mahoraga tá de olho. 👀"; campo.value = ""; }
-      }
-      document.getElementById("adminEntrar").addEventListener("click", tentar);
-      campo.addEventListener("keydown", (e) => { if (e.key === "Enter") tentar(); });
-    } else {
-      document.getElementById("admEditar").addEventListener("click", () => {
-        const ligando = !document.body.classList.contains("editando");
-        if (ligando) {
-          fotoTextos = {};
-          editaveis().forEach((el, i) => { fotoTextos[i] = el.innerHTML; el.setAttribute("contenteditable", "true"); });
-          document.body.classList.add("editando");
-          barraEdicao(true);
-          fechar();
-        } else { desligarEdicao(); aviso.textContent = "Modo edição desligado."; }
-      });
-      document.getElementById("admSalvarTextos").addEventListener("click", () => {
-        const salvos = {};
-        editaveis().forEach((el, i) => { salvos[i] = el.innerHTML; });
-        localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(salvos));
-        aviso.textContent = "Textos salvos neste navegador. 💾";
-      });
-      document.getElementById("admRestaurarTextos").addEventListener("click", () => {
-        localStorage.removeItem(CHAVE_TEXTOS);
-        aviso.textContent = "Textos originais voltam ao atualizar a página (F5).";
-      });
-      document.getElementById("admLimparMural").addEventListener("click", () => {
-        localStorage.removeItem("dovale-mural");
-        if (window.__redesenharMural) window.__redesenharMural();
-        aviso.textContent = "Mural limpo, só ficaram os recados de estreia.";
-      });
-      document.getElementById("admZerarContadores").addEventListener("click", () => {
-        localStorage.removeItem("dovale-adaptacoes");
-        localStorage.removeItem("dovale-jogo-recorde");
-        aviso.textContent = "Contadores zerados. Atualiza a página pra ver.";
-      });
-      document.getElementById("admTrocarSenha").addEventListener("click", () => {
-        localStorage.removeItem(CHAVE_SENHA); sairAdmin(); fechar();
-        setTimeout(abrir, 380);
-      });
-      document.getElementById("admFesta").addEventListener("click", () => {
-        const b = document.getElementById("festaBtn"); if (b) b.click();
-      });
-      document.getElementById("admSair").addEventListener("click", () => { sairAdmin(); fechar(); });
-    }
+    moverSujo = false;
+    document.body.classList.remove("movendo");
+    if (alvoAtual) { alvoAtual.classList.remove("mover-alvo"); alvoAtual = null; }
+    arrastando = null;
+    barraMover(false);
   }
-  addEventListener("keydown", (e) => {
-    const alvo = document.activeElement;
-    if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA" || alvo.isContentEditable)) return;
-    if (e.key === "Escape" && painel) { fechar(); return; }
-    if (e.key.length !== 1) return;
-    sequencia = (sequencia + e.key.toLowerCase()).slice(-11);
-    if (sequencia === "dovaleadmin") { sequencia = ""; abrir(); }
-  });
-  // celular: 5 toques no rodape abrem o painel
-  let toques = 0, ultimoToque = 0;
-  const rodape = document.querySelector("footer");
-  if (rodape) rodape.addEventListener("click", () => {
-    const agora = Date.now();
-    toques = (agora - ultimoToque < 900) ? toques + 1 : 1;
-    ultimoToque = agora;
-    if (toques >= 5) { toques = 0; abrir(); }
-  });
+  document.addEventListener("pointerover", (e) => {
+    if (!document.body.classList.contains("movendo") || arrastando) return;
+    const el = elementoMovivel(e.target);
+    if (alvoAtual && alvoAtual !== el) alvoAtual.classList.remove("mover-alvo");
+    alvoAtual = el;
+    if (el) el.classList.add("mover-alvo");
+  }, true);
+  document.addEventListener("pointerdown", (e) => {
+    if (!document.body.classList.contains("movendo")) return;
+    const el = elementoMovivel(e.target);
+    if (!el) return;
+    e.preventDefault();
+    const cam = caminhoEl(el);
+    const atual = posicoes[cam] || { x: 0, y: 0 };
+    arrastando = { el, cam, inicioX: e.clientX, inicioY: e.clientY, baseX: atual.x, baseY: atual.y, pointerId: e.pointerId };
+    el.classList.add("mover-arrastando");
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  }, true);
+  document.addEventListener("pointermove", (e) => {
+    if (!arrastando || e.pointerId !== arrastando.pointerId) return;
+    let dx = arrastando.baseX + (e.clientX - arrastando.inicioX);
+    let dy = arrastando.baseY + (e.clientY - arrastando.inicioY);
+    if (e.shiftKey) { dx = Math.round(dx / 10) * 10; dy = Math.round(dy / 10) * 10; }
+    posicoes[arrastando.cam] = { x: Math.round(dx), y: Math.round(dy) };
+    arrastando.el.style.translate = Math.round(dx) + "px " + Math.round(dy) + "px";
+    arrastando.el.setAttribute("data-movido", "1");
+    moverSujo = true;
+  }, true);
+  function fimArrasto(e) {
+    if (!arrastando || (e.pointerId !== undefined && e.pointerId !== arrastando.pointerId)) return;
+    arrastando.el.classList.remove("mover-arrastando");
+    arrastando = null;
+  }
+  document.addEventListener("pointerup", fimArrasto, true);
+  document.addEventListener("pointercancel", fimArrasto, true);
+  // clique não dispara ação enquanto move; duplo clique devolve o elemento ao lugar
+  document.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("movendo")) return;
+    if (e.target.closest(".admin-barra")) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  document.addEventListener("dblclick", (e) => {
+    if (!document.body.classList.contains("movendo")) return;
+    const el = elementoMovivel(e.target);
+    if (!el) return;
+    e.preventDefault();
+    delete posicoes[caminhoEl(el)];
+    el.style.translate = "";
+    el.removeAttribute("data-movido");
+    moverSujo = true;
+  }, true);
+
+  // ---------- Aplicação inicial + busca no banco ----------
+  aplicarTextosLocais();
+  aplicarPosicoes();
+  if (window.HubSupabase) {
+    window.HubSupabase.from("site_config").select("chave, valor")
+      .then(({ data, error }) => {
+        if (error || !data) return;
+        data.forEach((linha) => {
+          if (linha.chave === "textos" && linha.valor && Object.keys(linha.valor).length) {
+            aplicarTextos(linha.valor);
+            try { localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(linha.valor)); } catch (e) {}
+          }
+          if (linha.chave === "posicoes" && linha.valor && Object.keys(linha.valor).length) {
+            definirPosicoes(linha.valor);
+            try { localStorage.setItem(CHAVE_POS, JSON.stringify(linha.valor)); } catch (e) {}
+          }
+        });
+      })
+      .catch(() => {});
+  }
+
+  // API que o admin.html usa dentro do iframe
+  window.HubAdminEditor = {
+    ligarEdicao, desligarEdicao, ligarMover,
+    desligarMover: () => desligarMover(true),
+    coletarTextos, aplicarTextos,
+    coletarPosicoes: () => JSON.parse(JSON.stringify(posicoes)),
+    definirPosicoes,
+    definirGanchos: (g) => { Object.assign(ganchos, g || {}); },
+    estado: () => ({
+      editando: document.body.classList.contains("editando"),
+      movendo: document.body.classList.contains("movendo"),
+    }),
+  };
 })();

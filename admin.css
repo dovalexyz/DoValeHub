@@ -1,0 +1,64 @@
+:root{
+  --bg:#0a0614; --border:rgba(168,85,247,.4); --purple:#a855f7; --pink:#e879f9;
+  --texto:#f3eaff; --muted:#b9a8d9;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--texto);font-family:"Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(1000px 600px at 80% -10%,rgba(124,58,237,.35),transparent 60%),
+             radial-gradient(800px 500px at 0% 110%,rgba(217,70,239,.22),transparent 60%),var(--bg)}
+.btn{cursor:pointer;font:inherit;font-weight:700;padding:11px 20px;border-radius:999px;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid var(--border);text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.25)}
+.btn-primary{background:linear-gradient(92deg,#7c3aed,#d946ef);border:none}
+.btn-ghost{background:transparent}
+.btn-perigo{background:linear-gradient(92deg,#b45309,#dc2626);border:none}
+
+/* login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-caixa{width:min(460px,100%);padding:34px 30px;border-radius:26px;text-align:center;
+  background:linear-gradient(165deg,#1d1038,#0d0721);border:1px solid rgba(168,85,247,.55);
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(168,85,247,.3)}
+.login-logo{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(168,85,247,.7))}
+.login-caixa h1{margin:10px 0 4px;font-size:1.7rem}
+.login-caixa .sub{color:var(--muted);margin:0 0 20px}
+.aviso-config{text-align:left;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.55);
+  border-radius:16px;padding:14px 16px;margin-bottom:18px;line-height:1.55;font-size:.95rem}
+#formLogin label{display:block;text-align:left;font-weight:700;margin-bottom:14px}
+#formLogin input{width:100%;margin-top:6px;background:rgba(10,6,24,.65);border:1px solid var(--border);
+  border-radius:14px;padding:14px 16px;color:inherit;font:inherit;outline:none}
+#formLogin input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(168,85,247,.25)}
+#btnEntrar{width:100%;padding:14px}
+.aviso{min-height:1.3em;font-weight:700;color:#fda4af}
+#btnLocal{width:100%;margin-top:6px}
+.nota{color:var(--muted);font-size:.88rem;line-height:1.55}
+
+/* painel */
+.topo{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:16px 22px;border-bottom:1px solid var(--border);background:rgba(13,7,33,.7);position:sticky;top:0;z-index:10}
+.topo-titulo{display:flex;align-items:center;gap:12px;font-size:1.2rem}
+.topo-titulo img{width:40px;height:40px;object-fit:contain}
+.selo{padding:5px 13px;border-radius:999px;background:linear-gradient(92deg,#7c3aed,#d946ef);
+  font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.topo-acoes{display:flex;gap:10px;flex-wrap:wrap}
+.abas{display:flex;gap:10px;padding:16px 22px 0;flex-wrap:wrap}
+.aba{cursor:pointer;font:inherit;font-weight:800;padding:12px 22px;border-radius:999px;color:var(--muted);
+  background:rgba(255,255,255,.06);border:1px solid var(--border)}
+.aba.ativa{color:#fff;background:linear-gradient(92deg,#7c3aed,#d946ef);border:none}
+.aba-conteudo{padding:18px 22px 30px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-aviso{font-weight:700;color:#86efac}
+.dica{color:var(--muted);line-height:1.6;max-width:900px}
+#frameSite{width:100%;height:calc(100vh - 270px);min-height:480px;border:1px solid var(--border);
+  border-radius:22px;background:#0a0614;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+
+/* mural */
+.mural-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.mural-item{position:relative;padding:18px;border-radius:18px;border:1px solid var(--border);
+  background:linear-gradient(160deg,rgba(168,85,247,.16),rgba(10,6,24,.45))}
+.mural-item strong{display:block;margin-bottom:6px;padding-right:36px}
+.mural-item p{margin:0 0 8px;opacity:.92;word-wrap:break-word}
+.mural-item small{opacity:.55}
+.mural-apagar{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--border);background:rgba(10,6,24,.55);color:#fda4af;font-weight:800}
+.mural-apagar:hover{background:#dc2626;color:#fff}
+.mural-vazio{color:var(--muted)}
