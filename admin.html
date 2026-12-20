@@ -6,9 +6,9 @@
 <title>Área do DoVale — Painel Admin</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
-<body>
+<body class="travado">
 
 <!-- ===== Tela de login ===== -->
 <section id="telaLogin" class="login-wrap">
@@ -19,7 +19,6 @@
     <div id="avisoConfig" class="aviso-config" hidden>
       ⚠️ O Supabase ainda não foi configurado (chaves vazias no <strong>config.js</strong>).
       Segue o passo a passo do arquivo <strong>LEIA-ME-SUPABASE.txt</strong>.
-      Enquanto isso, dá pra testar o painel no modo local aqui embaixo.
     </div>
     <form id="formLogin">
       <label>E-mail do admin
@@ -31,9 +30,7 @@
       <button type="submit" class="btn btn-primary" id="btnEntrar">Entrar</button>
       <p class="aviso" id="loginAviso"></p>
     </form>
-    <button class="btn btn-ghost" id="btnLocal">🧪 Entrar em modo local (teste, sem banco)</button>
-    <p class="nota">No modo local, edições e moderação valem só neste navegador.
-    Com o Supabase ligado, valem pra todo visitante do site.</p>
+    <p class="nota">Sem login, nada do painel aparece. Só o dono entra aqui.</p>
   </div>
 </section>
 
@@ -41,7 +38,7 @@
 <section id="telaPainel" hidden>
   <header class="topo">
     <div class="topo-titulo"><img src="logo.png" alt=""> <strong>Painel do DoVale</strong>
-      <span class="selo" id="seloModo">modo local</span></div>
+      <span class="selo" id="seloModo">🟢 banco ligado</span></div>
     <div class="topo-acoes">
       <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">🌐 Abrir o site</a>
       <button class="btn btn-ghost" id="btnSair">🚪 Sair</button>
@@ -82,6 +79,6 @@
 
 <script src="config.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

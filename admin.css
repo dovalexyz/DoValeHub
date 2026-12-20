@@ -13,8 +13,14 @@ body{margin:0;min-height:100vh;color:var(--texto);font-family:"Segoe UI",system-
 .btn-ghost{background:transparent}
 .btn-perigo{background:linear-gradient(92deg,#b45309,#dc2626);border:none}
 
-/* login */
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+/* login: trava de tela cheia, opaca, na frente de tudo até autenticar */
+body.travado{overflow:hidden;height:100vh}
+.login-wrap{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  padding:20px;overflow-y:auto;background:#0a0614;
+  background-image:radial-gradient(1000px 600px at 80% -10%,rgba(124,58,237,.45),transparent 60%),
+                   radial-gradient(800px 500px at 0% 110%,rgba(217,70,239,.3),transparent 60%)}
+.login-wrap[hidden]{display:none}
+#telaPainel[hidden]{display:none !important}
 .login-caixa{width:min(460px,100%);padding:34px 30px;border-radius:26px;text-align:center;
   background:linear-gradient(165deg,#1d1038,#0d0721);border:1px solid rgba(168,85,247,.55);
   box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(168,85,247,.3)}
@@ -29,7 +35,6 @@ body{margin:0;min-height:100vh;color:var(--texto);font-family:"Segoe UI",system-
 #formLogin input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(168,85,247,.25)}
 #btnEntrar{width:100%;padding:14px}
 .aviso{min-height:1.3em;font-weight:700;color:#fda4af}
-#btnLocal{width:100%;margin-top:6px}
 .nota{color:var(--muted);font-size:.88rem;line-height:1.55}
 
 /* painel */
