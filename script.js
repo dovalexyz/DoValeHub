@@ -1,0 +1,1397 @@
+// Relógio ao vivo
+const clock = document.getElementById("clock");
+function tick() {
+  clock.textContent = new Date().toLocaleTimeString("pt-BR");
+}
+tick();
+setInterval(tick, 1000);
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// Brilho roxo seguindo o mouse
+const glow = document.getElementById("glow");
+addEventListener("pointermove", (e) => {
+  glow.style.left = e.clientX + "px";
+  glow.style.top = e.clientY + "px";
+});
+
+// Partículas roxas subindo
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+let W, H, parts = [];
+function resize() {
+  W = canvas.width = innerWidth;
+  H = canvas.height = innerHeight;
+}
+resize();
+addEventListener("resize", resize);
+for (let i = 0; i < 70; i++) {
+  parts.push({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    r: Math.random() * 2.2 + 0.6,
+    s: Math.random() * 0.55 + 0.15,
+    o: Math.random() * 0.6 + 0.2,
+  });
+}
+(function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (const p of parts) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(192,132,252,${p.o})`;
+    ctx.shadowColor = "#a855f7";
+    ctx.shadowBlur = 8;
+    ctx.fill();
+    p.y -= p.s;
+    if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+  }
+  requestAnimationFrame(draw);
+})();
+
+// Revelar ao rolar + barras de upgrade + contadores
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    e.target.classList.add("visible");
+    e.target.querySelectorAll(".bar-fill").forEach((b) => {
+      b.style.width = b.dataset.width + "%";
+    });
+    e.target.querySelectorAll("[data-count]").forEach((el) => {
+      const target = +el.dataset.count;
+      const t0 = performance.now();
+      (function count(now) {
+        const p = Math.min((now - t0) / 1300, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(count);
+      })(t0);
+    });
+    io.unobserve(e.target);
+  }
+}, { threshold: 0.18 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+// Cards inclinando com o mouse (efeito 3D)
+document.querySelectorAll(".tilt").forEach((card) => {
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+  });
+  card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+});
+
+// Botão Adaptar, igual o Mahoraga
+const msgs = [
+  "Adaptando... fenômeno compreendido. A roda girou de verdade agora.",
+  "A roda girou. Nova forma desbloqueada. 💜",
+  "Adaptado. Quem pode, pode. 😎",
+];
+let adaptCount = 0;
+document.getElementById("adaptBtn").addEventListener("click", () => {
+  document.body.classList.toggle("adapted");
+  document.getElementById("adaptMsg").textContent = msgs[adaptCount++ % msgs.length];
+});
+
+// Medidores redondos
+setTimeout(() => {
+  document.querySelectorAll(".gauge").forEach((g) => {
+    g.style.setProperty("--p", g.dataset.pct);
+  });
+}, 500);
+
+// Frases do DoVale girando
+const frases = [
+  '"Quem pode, pode."',
+  '"Funciona não."',
+  '"Só faz o corre, beleza?"',
+  '"Pode voltar a dormir."',
+  '"Mais mod que GT 730 de 4 GB."',
+  '"Adaptando... fenômeno compreendido."',
+];
+const phraseEl = document.getElementById("phrase");
+const dotsEl = document.getElementById("phraseDots");
+frases.forEach((_, i) => {
+  const d = document.createElement("i");
+  if (i === 0) d.className = "on";
+  dotsEl.appendChild(d);
+});
+let fi = 0;
+setInterval(() => {
+  phraseEl.classList.add("fade");
+  setTimeout(() => {
+    fi = (fi + 1) % frases.length;
+    phraseEl.textContent = frases[fi];
+    phraseEl.classList.remove("fade");
+    dotsEl.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === fi));
+  }, 460);
+}, 3400);
+
+// Contagem regressiva pro dia 24
+const alvo = new Date("2026-12-24T10:24:00-03:00");
+function countdown() {
+  let diff = Math.max(0, alvo - new Date());
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor(diff / 3600000) % 24;
+  const m = Math.floor(diff / 60000) % 60;
+  const s = Math.floor(diff / 1000) % 60;
+  cdD.textContent = d; cdH.textContent = h; cdM.textContent = m; cdS.textContent = s;
+}
+countdown();
+setInterval(countdown, 1000);
+
+// Botão de tema: roxo, azul, verde, rosa, laranja
+const temas = ["", "theme-azul", "theme-verde", "theme-rosa", "theme-laranja"];
+let ti = 0;
+document.getElementById("themeBtn").addEventListener("click", () => {
+  document.body.classList.remove(...temas.filter(Boolean));
+  ti = (ti + 1) % temas.length;
+  if (temas[ti]) document.body.classList.add(temas[ti]);
+});
+
+// Beat roxo gerado no navegador — hard techno com pegada de rock, arranjo longo
+let audioCtx = null, beatTimer = null, step = 0;
+let masterGain = null, analyserNode = null;
+function destinoAudio() {
+  if (!masterGain) {
+    masterGain = audioCtx.createGain();
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 256;
+    analyserNode.smoothingTimeConstant = 0.78;
+    masterGain.connect(analyserNode);
+    analyserNode.connect(audioCtx.destination);
+  }
+  return masterGain;
+}
+// Progressão de 8 compassos (128 passos): Fm, Fm, Db, Eb, Fm, Fm, Ab, Eb
+const roots = [43.65, 43.65, 34.65, 38.89, 43.65, 43.65, 51.91, 38.89];
+const acidPat = [2,0,2,0,3,0,2,0,1,0,1,0,4,0,3,0]; // graus sobre a raiz
+function distCurve(amount) {
+  const curve = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(amount * x); }
+  return curve;
+}
+function tone(freq, type, vol, dur, slideTo, drive) {
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  if (drive) {
+    const shaper = audioCtx.createWaveShaper();
+    shaper.curve = distCurve(drive);
+    osc.connect(shaper).connect(gain);
+  } else osc.connect(gain);
+  gain.connect(destinoAudio());
+  osc.start(t); osc.stop(t + dur + 0.02);
+}
+function kick(big) {
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const shaper = audioCtx.createWaveShaper();
+  shaper.curve = distCurve(big ? 5 : 3.4);
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(big ? 190 : 165, t);
+  osc.frequency.exponentialRampToValueAtTime(40, t + 0.17);
+  gain.gain.setValueAtTime(big ? 1.05 : 0.95, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+  osc.connect(shaper).connect(gain).connect(destinoAudio());
+  osc.start(t); osc.stop(t + 0.38);
+}
+function noise(vol, dur, freq, type) {
+  const t = audioCtx.currentTime;
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = type; filter.frequency.value = freq;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(filter).connect(gain).connect(destinoAudio());
+  src.start(t);
+}
+function guitar(root, accent) {
+  // Power chord distorcido estilo rock: raiz, quinta e oitava
+  [4, 6, 8].forEach((mult, i) => {
+    tone(root * mult, "sawtooth", accent ? 0.16 : 0.11, 0.24, null, 6);
+  });
+  noise(0.05, 0.06, 3200, "bandpass"); // palhetada
+}
+// ===== Player de músicas: 5 estilos gerados no navegador =====
+const tracks = {
+  hard: { nome: "o hard techno", desc: "Hard techno com pegada de rock: arranjo longo, guitarra distorcida, viradas e pancada sem dó.", intervalo: 98.7 },
+  modao: { nome: "o modão", desc: "Modão anos 90/2000: viola dedilhada, sanfona chorando e aquela sofrência brasileira.", intervalo: 163 },
+  funk: { nome: "o funk", desc: "Funk carioca: tamborzão pesado, grave que bate no peito e o passinho no automático.", intervalo: 115.4 },
+  rock: { nome: "o rock", desc: "Rock direto: guitarra distorcida, bateria reta e riff que gruda na cabeça.", intervalo: 107.1 },
+  cine: { nome: "o cinemático", desc: "Cinemático tenebroso: cordas graves, tambor de guerra e clima de entrada de vilão.", intervalo: 250 },
+};
+let faixaAtual = "hard";
+const playBtn = document.getElementById("playBtn");
+const trackDesc = document.getElementById("trackDesc");
+
+function pararBeat() {
+  if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+  document.getElementById("eq").classList.remove("playing");
+  playBtn.textContent = "▶ Tocar " + tracks[faixaAtual].nome;
+}
+
+document.querySelectorAll(".track-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".track-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tocando = !!beatTimer;
+    faixaAtual = btn.dataset.track;
+    trackDesc.textContent = tracks[faixaAtual].desc;
+    pararBeat();
+    if (tocando) playBtn.click(); // troca de faixa sem parar a festa
+  });
+});
+
+// --- 2) Modão anos 90/2000: G - C - D - Em, viola + sanfona ---
+const modaoChords = [
+  { root: 98.0, notas: [1, 1.25, 1.5, 2] },    // G
+  { root: 130.81, notas: [1, 1.25, 1.5, 2] },  // C
+  { root: 146.83, notas: [1, 1.25, 1.5, 2] },  // D
+  { root: 82.41, notas: [1, 1.19, 1.5, 2] },   // Em
+];
+const modaoMelodia = [4,0,3,0, 2,0,3,0, 4,0,5,0, 4,3,2,0];
+function passoModao() {
+  const bar = Math.floor(step / 16) % 4, s16 = step % 16;
+  const acorde = modaoChords[bar];
+  if (s16 === 0 || s16 === 8) kick(false);                       // bumbo macio
+  if (s16 === 4 || s16 === 12) noise(0.1, 0.12, 1400, "bandpass"); // caixa escovada
+  if (step % 2 === 0) noise(0.025, 0.04, 8000, "highpass");      // chocalho
+  if (s16 % 4 === 0) tone(acorde.root / 2, "triangle", 0.22, 0.4); // baixo raiz
+  if (s16 % 8 === 4) tone(acorde.root * 0.75, "triangle", 0.18, 0.35); // quinta
+  const dedo = [0,1,2,3,2,1,2,3,0,1,2,3,2,1,2,3][s16];            // dedilhado da viola
+  tone(acorde.root * 2 * acorde.notas[dedo], "triangle", 0.09, 0.22);
+  tone(acorde.root * 4 * acorde.notas[dedo], "sine", 0.03, 0.18);
+  const mel = modaoMelodia[s16];                                  // sanfona chorando
+  if (mel) {
+    const f = acorde.root * 2 * [0,1,1.125,1.25,1.5,1.68][mel];
+    tone(f, "sawtooth", 0.045, 0.3, null, 1.2);
+    tone(f * 1.004, "sawtooth", 0.04, 0.3, null, 1.2);            // desafino de sanfona
+  }
+}
+
+// --- 3) Funk carioca: tamborzão ---
+const funkRoots = [55, 55, 49, 61.74]; // A, A, G, B
+function passoFunk() {
+  const bar = Math.floor(step / 16) % 4, s16 = step % 16;
+  const root = funkRoots[bar];
+  if ([0,3,6,8,11,14].includes(s16)) kick(s16 === 0);             // tamborzão
+  if (s16 === 4 || s16 === 12) { noise(0.22, 0.14, 1800, "bandpass"); noise(0.12, 0.08, 3200, "bandpass"); } // palma
+  if (step % 2 === 0) noise(0.06, 0.03, 9000, "highpass");        // chimbal
+  if (s16 === 7 || s16 === 15) noise(0.09, 0.05, 9000, "highpass");
+  tone(root, "sine", 0.5, 0.16, root * 0.98);                      // grave 808
+  if ([0,6,10].includes(s16)) tone(root * 4, "square", 0.07, 0.1, null, 2); // stab
+  if (bar === 3 && s16 >= 12) noise(0.14, 0.06, 1600, "bandpass"); // virada
+}
+
+// --- 4) Rock: E - G - A - B ---
+const rockRoots = [41.2, 49.0, 55.0, 61.74];
+function passoRock() {
+  const bar = Math.floor(step / 16) % 4, s16 = step % 16;
+  const root = rockRoots[bar];
+  if (s16 === 0 || s16 === 8 || (bar === 3 && s16 === 10)) kick(true);
+  if (s16 === 4 || s16 === 12) noise(0.26, 0.16, 1700, "bandpass"); // caixa
+  if (step % 2 === 0) noise(s16 % 4 === 2 ? 0.12 : 0.07, 0.05, 8500, "highpass"); // chimbal
+  if (s16 % 2 === 0) guitar(root, s16 === 0);                       // riff power chord
+  tone(root * 2, "sawtooth", 0.14, 0.12, null, 2);                  // baixo
+  if (bar === 3 && s16 >= 12) noise(0.18, 0.07, 1500, "bandpass");  // virada
+}
+
+// --- 5) Cinemático tenebroso: Dm - Bb - F - A ---
+const cineChords = [
+  { root: 36.71, notas: [1, 1.19, 1.5] },   // Dm
+  { root: 29.14, notas: [1, 1.26, 1.5] },   // Bb
+  { root: 43.65, notas: [1, 1.26, 1.5] },   // F
+  { root: 27.5, notas: [1, 1.26, 1.5] },    // A
+];
+function passoCine() {
+  const bar = Math.floor(step / 16) % 4, s16 = step % 16;
+  const acorde = cineChords[bar];
+  if (s16 === 0) { kick(true); tone(acorde.root * 2, "sine", 0.4, 2.2); } // tambor de guerra + drone
+  if (s16 === 8 && bar % 2 === 1) kick(true);
+  if (s16 === 0 || s16 === 8) {
+    acorde.notas.forEach(n => {                                     // cordas graves
+      tone(acorde.root * 4 * n, "sawtooth", 0.05, 1.9, null, 1.4);
+      tone(acorde.root * 4 * n * 1.003, "sawtooth", 0.045, 1.9, null, 1.4);
+      tone(acorde.root * 2 * n, "triangle", 0.09, 1.9);
+    });
+  }
+  if (s16 === 12) tone(acorde.root * 8, "sine", 0.12, 1.4);         // sino distante
+  if (bar === 3 && s16 >= 8) noise(0.03 + (s16 - 8) * 0.012, 0.3, 900, "lowpass"); // vento subindo
+  if (s16 % 4 === 2) tone(acorde.root * 6, "triangle", 0.035, 0.5); // pulso sombrio
+}
+
+// --- 1) Hard techno (original) ---
+function passoHard() {
+    const bar = Math.floor(step / 16) % 8;
+    const s16 = step % 16;
+    const root = roots[bar];
+    const drop = bar >= 2 && bar !== 6;
+    const build = bar === 1 || bar === 5;
+    const breath = bar === 6;
+    if (!breath && step % 4 === 0) kick(drop);
+    if (breath && s16 % 8 === 0) kick(false);
+    if (step % 4 === 2) noise(drop ? 0.17 : 0.12, 0.09, 7500, "highpass");
+    if (step % 2 === 1) noise(0.05, 0.03, 9200, "highpass");
+    if (drop && step % 8 === 4) noise(0.24, 0.15, 1800, "bandpass");
+    tone(root, "sawtooth", breath ? 0.08 : 0.17, 0.09, null, 2.5);
+    if (build) {
+      const g = acidPat[s16];
+      if (g) tone(root * 4 * Math.pow(2, [0,0,3,5,7][g] / 12), "sawtooth", 0.13, 0.13, null, 3);
+      if (s16 >= 12) noise(0.06 + (s16 - 12) * 0.035, 0.08, 5000, "highpass");
+    }
+    if (drop && (s16 === 0 || s16 === 3 || s16 === 6 || s16 === 8 || s16 === 11 || s16 === 14)) {
+      guitar(root, s16 === 0 || s16 === 8);
+    }
+    if (bar === 7 && s16 >= 12) {
+      noise(0.2, 0.07, 1600, "bandpass");
+      tone(root * 8, "square", 0.1, 0.09, root * 12, 4);
+    }
+    if (breath && s16 === 0) tone(root * 8, "triangle", 0.14, 0.7);
+}
+
+const passos = { hard: passoHard, modao: passoModao, funk: passoFunk, rock: passoRock, cine: passoCine };
+
+playBtn.addEventListener("click", function () {
+  if (beatTimer) { pararBeat(); return; }
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  document.getElementById("eq").classList.add("playing");
+  this.textContent = "⏸ Parar " + tracks[faixaAtual].nome;
+  step = 0;
+  beatTimer = setInterval(() => { passos[faixaAtual](); step++; }, tracks[faixaAtual].intervalo);
+});
+
+// Tema natalino: botão da arvorezinha liga e desliga
+const lightsEl = document.getElementById("lights");
+const coresLuz = ["#ef4444", "#22c55e", "#fbbf24", "#38bdf8", "#f472b6"];
+for (let i = 0; i < 42; i++) {
+  const luz = document.createElement("i");
+  const cor = coresLuz[i % coresLuz.length];
+  luz.style.background = cor;
+  luz.style.boxShadow = `0 0 14px ${cor}`;
+  luz.style.animationDelay = (i % 7) * 0.16 + "s";
+  lightsEl.appendChild(luz);
+}
+const snowCanvas = document.getElementById("snow");
+const snowCtx = snowCanvas.getContext("2d");
+let flocos = [], nevando = false;
+function montarNeve() {
+  snowCanvas.width = innerWidth; snowCanvas.height = innerHeight;
+  flocos = Array.from({ length: 170 }, () => ({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: Math.random() * 3 + 1, v: Math.random() * 1.4 + 0.5,
+    balanco: Math.random() * Math.PI * 2,
+  }));
+}
+function desenharNeve() {
+  if (!nevando) return;
+  snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  snowCtx.fillStyle = "rgba(255,255,255,.92)";
+  for (const f of flocos) {
+    f.balanco += 0.012;
+    f.y += f.v; f.x += Math.sin(f.balanco) * 0.7;
+    if (f.y > innerHeight + 6) { f.y = -6; f.x = Math.random() * innerWidth; }
+    snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); snowCtx.fill();
+  }
+  requestAnimationFrame(desenharNeve);
+}
+document.getElementById("natalBtn").addEventListener("click", () => {
+  document.body.classList.remove("theme-ano-novo");
+  const ligado = document.body.classList.toggle("theme-natal");
+  nevando = ligado;
+  if (ligado) { montarNeve(); desenharNeve(); }
+});
+addEventListener("resize", () => { if (nevando) montarNeve(); });
+
+// Roda do Dharma do Mahoraga, desenhada em SVG detalhado
+(function buildWheel() {
+  const wrap = document.getElementById("wheelWrap");
+  const cx = 300, cy = 300;
+  let spokes = "";
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const x1 = cx + Math.cos(a) * 62, y1 = cy + Math.sin(a) * 62;
+    const x2 = cx + Math.cos(a) * 252, y2 = cy + Math.sin(a) * 252;
+    const hx = cx + Math.cos(a) * 278, hy = cy + Math.sin(a) * 278;
+    spokes += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--wheel-spoke)" stroke-width="17" stroke-linecap="round"/>`;
+    spokes += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--wheel-spoke2)" stroke-width="7" stroke-linecap="round"/>`;
+    spokes += `<circle cx="${hx}" cy="${hy}" r="21" fill="var(--wheel-hub)" stroke="var(--wheel-accent)" stroke-width="6"/>`;
+    spokes += `<circle cx="${hx}" cy="${hy}" r="8" fill="var(--wheel-accent)"/>`;
+  }
+  let rivets = "";
+  for (let i = 0; i < 24; i++) {
+    const a = (i * Math.PI) / 12;
+    rivets += `<circle cx="${cx + Math.cos(a) * 222}" cy="${cy + Math.sin(a) * 222}" r="5" fill="var(--wheel-rivet)"/>`;
+  }
+  const rodaSVG = `<svg viewBox="0 0 600 600">
+    <circle cx="300" cy="300" r="222" fill="none" stroke="var(--wheel-ring)" stroke-width="30"/>
+    <circle cx="300" cy="300" r="222" fill="none" stroke="var(--wheel-accent)" stroke-width="5" stroke-dasharray="14 18"/>
+    <circle cx="300" cy="300" r="196" fill="none" stroke="var(--wheel-spoke2)" stroke-width="8"/>
+    <circle cx="300" cy="300" r="248" fill="none" stroke="var(--wheel-spoke2)" stroke-width="6" stroke-dasharray="4 14"/>
+    ${spokes}${rivets}
+    <circle cx="300" cy="300" r="66" fill="var(--wheel-hub)" stroke="var(--wheel-accent)" stroke-width="8"/>
+    <circle cx="300" cy="300" r="40" fill="none" stroke="var(--wheel-ring)" stroke-width="6" stroke-dasharray="10 8"/>
+    <circle cx="300" cy="300" r="16" fill="var(--wheel-accent)"/>
+  </svg>`;
+  wrap.innerHTML = rodaSVG;
+  const jjk = document.getElementById("jjkWheel");
+  if (jjk) jjk.innerHTML = rodaSVG;
+})();
+const wheelWrap = document.getElementById("wheelWrap");
+function girarRoda() {
+  wheelWrap.classList.remove("on", "burst");
+  requestAnimationFrame(() => requestAnimationFrame(() => wheelWrap.classList.add("on", "burst")));
+  setTimeout(() => wheelWrap.classList.remove("burst"), 2700);
+}
+document.getElementById("adaptBtn").addEventListener("click", girarRoda);
+
+// Chuva Matrix
+const matrixCanvas = document.getElementById("matrix");
+const mCtx = matrixCanvas.getContext("2d");
+let matrixOn = false, drops = [];
+const glyphs = "アイウエオカキクケコサシスセソ0123456789MAHORAGA";
+function matrixLoop() {
+  if (!matrixOn) return;
+  mCtx.fillStyle = document.body.classList.contains("theme-natal") ? "rgba(4,26,14,.16)" : "rgba(10,4,24,.16)";
+  mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+  mCtx.font = "17px monospace";
+  drops.forEach((y, i) => {
+    const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+    mCtx.fillStyle = document.body.classList.contains("theme-natal")
+      ? ["#ff3b30", "#00e676", "#ffd60a", "#ffffff"][Math.floor(Math.random() * 4)]
+      : (Math.random() > .94 ? "#f5d0fe" : "#a855f7");
+    mCtx.fillText(ch, i * 19, y);
+    drops[i] = y > matrixCanvas.height && Math.random() > .976 ? 0 : y + 19;
+  });
+  setTimeout(() => requestAnimationFrame(matrixLoop), 50);
+}
+function setMatrix(on) {
+  if (!on && matrixOn) {
+    // Saída suave: a chuva dissolve em fade out antes de parar
+    document.body.classList.remove("matrix-on", "matrix-fading");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("matrix-fading")));
+    setTimeout(() => { matrixOn = false; document.body.classList.remove("matrix-fading"); }, 2300);
+    return;
+  }
+  matrixOn = on;
+  document.body.classList.remove("matrix-fading", "matrix-on");
+  if (on) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("matrix-on")));
+  if (on) {
+    matrixCanvas.width = innerWidth; matrixCanvas.height = innerHeight;
+    drops = Array.from({ length: Math.floor(innerWidth / 19) }, () => Math.random() * innerHeight);
+    mCtx.fillStyle = "#0a0418"; mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+    matrixLoop();
+  }
+}
+
+// Fogos de artifício em ondas: 3 na esquerda + 3 na direita, em cima, no meio e embaixo
+// Fogos desenhados num canvas fixo cobrindo a tela inteira do navegador:
+// ficam presos na tela da pessoa, não rolam junto com o site.
+const fireCanvas = document.createElement("canvas");
+fireCanvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none";
+document.body.appendChild(fireCanvas);
+const fCtx = fireCanvas.getContext("2d");
+function tamanhoFogos() { fireCanvas.width = innerWidth; fireCanvas.height = innerHeight; }
+tamanhoFogos();
+addEventListener("resize", tamanhoFogos);
+let fireParticles = [];
+let fireRunning = false;
+function explosao(xFrac, yFrac, cor) {
+  const x = innerWidth * xFrac;
+  const y = innerHeight * yFrac;
+  for (let i = 0; i < 70; i++) {
+    const ang = (Math.PI * 2 * i) / 70 + Math.random() * 0.08;
+    const vel = 2.2 + Math.random() * 4.6;
+    fireParticles.push({
+      x, y,
+      vx: Math.cos(ang) * vel,
+      vy: Math.sin(ang) * vel,
+      vida: 1,
+      decaimento: 0.008 + Math.random() * 0.01,
+      cor,
+      tamanho: 2 + Math.random() * 2.6,
+    });
+  }
+  if (!fireRunning) { fireRunning = true; requestAnimationFrame(desenharFogos); }
+}
+function desenharFogos() {
+  fCtx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+  fireParticles = fireParticles.filter((pt) => pt.vida > 0);
+  for (const pt of fireParticles) {
+    pt.x += pt.vx; pt.y += pt.vy;
+    pt.vy += 0.035;
+    pt.vx *= 0.985; pt.vy *= 0.985;
+    pt.vida -= pt.decaimento;
+    fCtx.globalAlpha = Math.max(pt.vida, 0);
+    fCtx.fillStyle = pt.cor;
+    fCtx.shadowColor = pt.cor;
+    fCtx.shadowBlur = 14;
+    fCtx.beginPath();
+    fCtx.arc(pt.x, pt.y, pt.tamanho, 0, Math.PI * 2);
+    fCtx.fill();
+  }
+  fCtx.globalAlpha = 1;
+  if (fireParticles.length) requestAnimationFrame(desenharFogos);
+  else { fireRunning = false; fCtx.clearRect(0, 0, fireCanvas.width, fireCanvas.height); }
+}
+document.getElementById("fireBtn").addEventListener("click", () => {
+  const cores = ["#a855f7", "#e879f9", "#7c3aed", "#f472b6", "#38bdf8", "#facc15"];
+  const esquerda = [0.10, 0.20, 0.30];
+  const direita = [0.70, 0.80, 0.90];
+  // Onda 1: seis no topo da tela | Onda 2: seis no meio | Onda 3: seis embaixo
+  [0.18, 0.48, 0.78].forEach((altura, onda) => {
+    setTimeout(() => {
+      [...esquerda, ...direita].forEach((x, i) => {
+        setTimeout(() => explosao(x, altura, cores[(onda * 2 + i) % cores.length]), i * 90);
+      });
+    }, onda * 1500);
+  });
+});
+
+// Rastro brilhante do cursor
+let lastTrail = 0;
+addEventListener("pointermove", (e) => {
+  const now = performance.now();
+  if (now - lastTrail < 34) return;
+  lastTrail = now;
+  const t = document.createElement("div");
+  t.className = "trail";
+  const size = 16 + Math.random() * 22;
+  t.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${size}px;height:${size}px`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 720);
+});
+
+// Easter egg: digitar "mahoraga" faz a roda girar e o Matrix cair
+let typed = "";
+addEventListener("keydown", (e) => {
+  typed = (typed + e.key.toLowerCase()).slice(-8);
+  if (typed === "mahoraga") {
+    contarAdaptacao(3); // easter egg vale +3
+    girarRoda();
+    setMatrix(true);
+    document.getElementById("adaptMsg").textContent = "Fenômeno compreendido. Adaptação completa.";
+    setTimeout(() => setMatrix(false), 9000);
+  }
+});
+
+// Barra de progresso de rolagem + botão voltar ao topo
+const progressEl = document.getElementById("scrollProgress");
+const toTopBtn = document.getElementById("toTop");
+addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progressEl.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+  toTopBtn.classList.toggle("show", scrollY > 600);
+}, { passive: true });
+toTopBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+// Saudação conforme a hora + data completa no selo
+(function saudacao() {
+  const agora = new Date();
+  const h = agora.getHours();
+  const texto = h < 5 ? "boa madrugada" : h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite";
+  const data = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("heroBadge").textContent = `● online agora · ${texto} · ${data}`;
+})();
+
+// Efeito de digitação no subtítulo
+(function digitar() {
+  const frases = [
+    "Tecnologia, código e setup roxo.",
+    "Projetos, máquina e o que vem por aí.",
+    "Tudo num lugar só, sem frescura.",
+    "Quem pode, pode.",
+  ];
+  const el = document.getElementById("typed");
+  let f = 0, i = 0, apagando = false;
+  (function passo() {
+    const frase = frases[f];
+    el.textContent = frase.slice(0, i);
+    let espera = apagando ? 34 : 68;
+    if (!apagando && i === frase.length) { espera = 1900; apagando = true; }
+    else if (apagando && i === 0) { apagando = false; f = (f + 1) % frases.length; espera = 420; }
+    else i += apagando ? -1 : 1;
+    setTimeout(passo, espera);
+  })();
+})();
+
+// Holofote nos cards seguindo o mouse
+document.querySelectorAll(".card,.quick").forEach((el) => {
+  el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+    el.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+  });
+});
+
+// Som de clique estilo jogo nos botões
+let clickCtx = null;
+document.querySelectorAll("button,.btn,.quick").forEach((el) => {
+  el.addEventListener("click", () => {
+    try {
+      clickCtx = clickCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = clickCtx.currentTime;
+      const osc = clickCtx.createOscillator();
+      const gain = clickCtx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(880, t);
+      osc.frequency.exponentialRampToValueAtTime(1320, t + 0.07);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain).connect(clickCtx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    } catch (e) {}
+  });
+});
+
+// Som da Roda do Dharma girando ao adaptar
+let wheelCtx = null;
+function somDaRoda() {
+  try {
+    wheelCtx = wheelCtx || new (window.AudioContext || window.webkitAudioContext)();
+    wheelCtx.resume();
+    const t0 = wheelCtx.currentTime;
+    // Catraca metálica acelerando, igual roda pesada pegando giro
+    let t = t0, intervalo = 0.16;
+    for (let i = 0; i < 26; i++) {
+      const osc = wheelCtx.createOscillator();
+      const gain = wheelCtx.createGain();
+      const filtro = wheelCtx.createBiquadFilter();
+      filtro.type = "bandpass"; filtro.frequency.value = 2400 + i * 60; filtro.Q.value = 9;
+      osc.type = "square"; osc.frequency.value = 1900 + i * 45;
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      osc.connect(filtro).connect(gain).connect(wheelCtx.destination);
+      osc.start(t); osc.stop(t + 0.06);
+      t += intervalo;
+      intervalo = Math.max(0.045, intervalo * 0.9);
+    }
+    // Gong grave de adaptação no final do giro
+    [98, 147, 196, 294].forEach((freq, i) => {
+      const osc = wheelCtx.createOscillator();
+      const gain = wheelCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      const inicio = t0 + 1.55;
+      gain.gain.setValueAtTime(0.0001, inicio);
+      gain.gain.exponentialRampToValueAtTime(0.22 / (i + 1), inicio + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, inicio + 2.4);
+      osc.connect(gain).connect(wheelCtx.destination);
+      osc.start(inicio); osc.stop(inicio + 2.5);
+    });
+    // Vento subindo junto com o giro
+    const buf = wheelCtx.createBuffer(1, wheelCtx.sampleRate * 1.7, wheelCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = wheelCtx.createBufferSource(); src.buffer = buf;
+    const filtro = wheelCtx.createBiquadFilter();
+    filtro.type = "bandpass"; filtro.Q.value = 1.4;
+    filtro.frequency.setValueAtTime(320, t0);
+    filtro.frequency.exponentialRampToValueAtTime(3400, t0 + 1.55);
+    const gain = wheelCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.14, t0 + 1.4);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.75);
+    src.connect(filtro).connect(gain).connect(wheelCtx.destination);
+    src.start(t0);
+  } catch (e) {}
+}
+document.getElementById("adaptBtn").addEventListener("click", somDaRoda);
+
+// Som de fogos: lançamento, explosão e estalos, sincronizado com as ondas
+let fireCtx = null;
+function somExplosao(atraso, forca) {
+  const t0 = fireCtx.currentTime + atraso;
+  // Lançamento subindo
+  const osc = fireCtx.createOscillator();
+  const g1 = fireCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(420, t0);
+  osc.frequency.exponentialRampToValueAtTime(1500, t0 + 0.32);
+  g1.gain.setValueAtTime(0.035, t0);
+  g1.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+  osc.connect(g1).connect(fireCtx.destination);
+  osc.start(t0); osc.stop(t0 + 0.36);
+  // Explosão grave
+  const buf = fireCtx.createBuffer(1, fireCtx.sampleRate * 0.8, fireCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 1.6);
+  const src = fireCtx.createBufferSource(); src.buffer = buf;
+  const filtro = fireCtx.createBiquadFilter();
+  filtro.type = "lowpass";
+  filtro.frequency.setValueAtTime(2600, t0 + 0.34);
+  filtro.frequency.exponentialRampToValueAtTime(140, t0 + 1.05);
+  const g2 = fireCtx.createGain();
+  g2.gain.setValueAtTime(forca, t0 + 0.34);
+  g2.gain.exponentialRampToValueAtTime(0.001, t0 + 1.15);
+  src.connect(filtro).connect(g2).connect(fireCtx.destination);
+  src.start(t0 + 0.34);
+  // Estalinhos depois da explosão
+  for (let i = 0; i < 14; i++) {
+    const t = t0 + 0.55 + Math.random() * 0.8;
+    const o = fireCtx.createOscillator();
+    const g = fireCtx.createGain();
+    o.type = "square"; o.frequency.value = 2200 + Math.random() * 2600;
+    g.gain.setValueAtTime(0.028, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    o.connect(g).connect(fireCtx.destination);
+    o.start(t); o.stop(t + 0.05);
+  }
+}
+document.getElementById("fireBtn").addEventListener("click", () => {
+  try {
+    fireCtx = fireCtx || new (window.AudioContext || window.webkitAudioContext)();
+    fireCtx.resume();
+    [0, 1.5, 3.0].forEach((onda) => {
+      for (let i = 0; i < 6; i++) somExplosao(onda + i * 0.09, 0.34);
+    });
+  } catch (e) {}
+});
+
+// Clique estilo jogo em qualquer lugar da página
+addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button,.btn,.quick")) return; // botões já têm o som deles
+  try {
+    clickCtx = clickCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = clickCtx.currentTime;
+    const osc = clickCtx.createOscillator();
+    const gain = clickCtx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(660, t);
+    osc.frequency.exponentialRampToValueAtTime(990, t + 0.06);
+    gain.gain.setValueAtTime(0.04, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    osc.connect(gain).connect(clickCtx.destination);
+    osc.start(t); osc.stop(t + 0.09);
+  } catch (err) {}
+});
+
+// Mahoraga encostado na lateral (easter egg)
+(function(){
+ let seq='';let showing=false;
+ const style=document.createElement('style');
+ style.textContent=`
+ #mahoraga-parede{position:fixed;right:-40px;bottom:-14px;height:min(82vh,760px);z-index:9998;pointer-events:none;
+  filter:drop-shadow(-14px 0 26px rgba(139,92,246,.45));
+  transform:translateX(115%);opacity:0;transition:transform 1.1s cubic-bezier(.2,.9,.25,1),opacity .8s}
+ #mahoraga-parede.on{transform:translateX(0);opacity:1;animation:maho-respira 3.2s ease-in-out 1.2s infinite}
+ #mahoraga-parede.off{transform:translateX(30%);opacity:0;filter:blur(14px) drop-shadow(-14px 0 26px rgba(139,92,246,.6));transition:all 1.6s ease}
+ @keyframes maho-respira{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(0) translateY(-3px)}}`;
+ document.head.appendChild(style);
+ addEventListener('keydown',e=>{
+  if(e.key.length!==1)return;
+  seq=(seq+e.key.toLowerCase()).slice(-8);
+  if(seq!=='mahoraga'||showing)return;
+  showing=true;
+  const img=document.createElement('img');
+  img.id='mahoraga-parede';img.src='mahoraga-parede.png';img.alt='';
+  document.body.appendChild(img);
+  img.style.animation='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{img.style.animation='';img.classList.add('on')}));
+  setTimeout(()=>{img.classList.remove('on');img.classList.add('off');
+    setTimeout(()=>{img.remove();showing=false},1700);},9500);
+ });
+})();
+
+
+// ===== Porte mobile: menu hambúrguer + easter egg por toques na logo =====
+(function(){
+  const menuBtn=document.getElementById("menuBtn");
+  const nav=document.getElementById("mainNav");
+  if(menuBtn&&nav){
+    menuBtn.addEventListener("click",()=>{
+      const aberto=nav.classList.toggle("open");
+      menuBtn.textContent=aberto?"✕":"☰";
+    });
+    nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
+      nav.classList.remove("open");menuBtn.textContent="☰";
+    }));
+    document.addEventListener("click",e=>{
+      if(nav.classList.contains("open")&&!e.target.closest(".topbar")){
+        nav.classList.remove("open");menuBtn.textContent="☰";
+      }
+    });
+  }
+  // Sem teclado no celular: tocar 5x rapidinho na logo chama o Mahoraga
+  let toques=0,ultimo=0;
+  const logo=document.querySelector(".logo");
+  if(logo)logo.addEventListener("click",()=>{
+    if(!window.matchMedia("(pointer: coarse)").matches)return; // desktop: só digitando mahoraga
+    const agora=Date.now();
+    toques=(agora-ultimo<900)?toques+1:1;
+    ultimo=agora;
+    if(toques>=5){
+      toques=0;
+      "mahoraga".split("").forEach(k=>dispatchEvent(new KeyboardEvent("keydown",{key:k})));
+    }
+  });
+})();
+
+// Menu mobile novo: painel separado, fora da topbar
+(function(){
+  const btn=document.getElementById("menuBtn");
+  const nav=document.getElementById("mainNav");
+  if(!btn||!nav)return;
+  const painel=document.createElement("div");
+  painel.id="mobileMenu";
+  nav.querySelectorAll("a").forEach(a=>{
+    const link=document.createElement("a");
+    link.href=a.getAttribute("href");
+    link.textContent=a.textContent;
+    link.addEventListener("click",()=>{painel.classList.remove("open");btn.textContent="☰";});
+    painel.appendChild(link);
+  });
+  document.body.appendChild(painel);
+  btn.addEventListener("click",()=>{
+    const aberto=painel.classList.toggle("open");
+    btn.textContent=aberto?"✕":"☰";
+  });
+  document.addEventListener("click",e=>{
+    if(painel.classList.contains("open")&&!e.target.closest("#mobileMenu")&&!e.target.closest("#menuBtn")){
+      painel.classList.remove("open");btn.textContent="☰";
+    }
+  });
+})();
+
+// Logo não volta mais pro topo (isso é trabalho da bolinha); 5 toques seguem chamando o easter egg
+(function logoSemVoltar(){
+  const logo=document.querySelector(".logo");
+  if(logo)logo.addEventListener("click",e=>e.preventDefault());
+})();
+
+
+// ===== Recursos novos (2026-12-20): contador, visualizador, JJK, Konami, Ano Novo =====
+
+// 1) Contador de adaptações (salvo no navegador)
+function mostrarAdaptacoes(n) {
+  const el = document.getElementById("adaptCounterText");
+  if (el) el.innerHTML = "Mahoraga já se adaptou <strong>" + n + "</strong> " + (n === 1 ? "vez" : "vezes") + " neste site";
+}
+function contarAdaptacao(qtd) {
+  qtd = (typeof qtd === "number" && qtd > 0) ? qtd : 1;
+  let n = 0;
+  try {
+    n = parseInt(localStorage.getItem("dovale-adaptacoes") || "0", 10) || 0;
+    n += qtd;
+    localStorage.setItem("dovale-adaptacoes", String(n));
+  } catch (e) { n += qtd; }
+  mostrarAdaptacoes(n);
+  const box = document.querySelector(".adapt-counter");
+  if (box) { box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse"); }
+}
+try { mostrarAdaptacoes(parseInt(localStorage.getItem("dovale-adaptacoes") || "0", 10) || 0); } catch (e) {}
+// Botão Adaptar também conta como adaptação
+document.getElementById("adaptBtn").addEventListener("click", () => contarAdaptacao(1)); // botão vale +1
+
+// 2) Visualizador de música: barrinhas reagindo ao áudio das 5 faixas
+(function visualizador() {
+  const canvas = document.getElementById("viz");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const dados = new Uint8Array(128);
+  function desenhar(t) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w && (canvas.width !== w * dpr || canvas.height !== h * dpr)) {
+      canvas.width = w * dpr; canvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const barras = 36, bw = w / barras;
+    const tocando = typeof analyserNode !== "undefined" && analyserNode && typeof beatTimer !== "undefined" && beatTimer;
+    if (tocando) analyserNode.getByteFrequencyData(dados);
+    for (let i = 0; i < barras; i++) {
+      let v;
+      if (tocando) v = dados[Math.floor(Math.pow(i / barras, 1.6) * 90)] / 255;
+      else v = 0.06 + 0.03 * Math.sin(t / 700 + i * 0.55); // repouso discreto
+      const bh = Math.max(3, v * (h - 6));
+      const grad = ctx.createLinearGradient(0, h, 0, h - bh);
+      grad.addColorStop(0, "#7c3aed"); grad.addColorStop(0.6, "#a855f7"); grad.addColorStop(1, "#e879f9");
+      ctx.fillStyle = grad;
+      ctx.shadowColor = "rgba(168,85,247,.7)"; ctx.shadowBlur = tocando ? 10 : 3;
+      const x = i * bw + bw * 0.18, largura = bw * 0.64;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, h - bh, largura, bh, 4); else ctx.rect(x, h - bh, largura, bh);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(desenhar);
+  }
+  requestAnimationFrame(desenhar);
+})();
+
+// 3) Contagem Jujutsu Kaisen 4ª temporada (outubro de 2027)
+(function contagemJJK() {
+  const alvo = new Date(2027, 9, 1, 0, 0, 0); // 1º de outubro de 2027
+  const el = (id) => document.getElementById(id);
+  function tickJJK() {
+    let diff = Math.max(0, alvo - new Date());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000) % 24;
+    const m = Math.floor(diff / 60000) % 60;
+    const s = Math.floor(diff / 1000) % 60;
+    if (el("jjkD")) { el("jjkD").textContent = d; el("jjkH").textContent = h; el("jjkM").textContent = m; el("jjkS").textContent = s; }
+  }
+  tickJJK(); setInterval(tickJJK, 1000);
+})();
+
+// 4) Segundo easter egg: código Konami -> confete roxo + bonequinho dançando
+(function konami() {
+  const seq = ["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];
+  let pos = 0, festejando = false;
+  addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === seq[pos] && k.startsWith("arrow")) e.preventDefault(); // não rola a página no meio do código
+    pos = (k === seq[pos]) ? pos + 1 : (k === seq[0] ? 1 : 0);
+    if (pos === seq.length) { pos = 0; festaKonami(); }
+  });
+  function festaKonami() {
+    if (festejando) return;
+    festejando = true;
+    // bonequinho dançando
+    const img = document.createElement("img");
+    img.src = "bonequinho-musculo.png"; img.alt = ""; img.className = "bonequinho-danca";
+    document.body.appendChild(img);
+    const msg = document.getElementById("adaptMsg");
+    if (msg) msg.textContent = "Código Konami! O bonequinho entrou na festa. 🎉";
+    // som de festa: arpejo subindo reaproveitando o ctx de clique
+    try {
+      clickCtx = clickCtx || new (window.AudioContext || window.webkitAudioContext)();
+      clickCtx.resume();
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => {
+        const t = clickCtx.currentTime + i * 0.11;
+        const osc = clickCtx.createOscillator(), g = clickCtx.createGain();
+        osc.type = "square"; osc.frequency.value = f;
+        g.gain.setValueAtTime(0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(g).connect(clickCtx.destination);
+        osc.start(t); osc.stop(t + 0.18);
+      });
+    } catch (e) {}
+    // confete roxo em canvas
+    const canvas = document.createElement("canvas");
+    canvas.className = "confete-canvas";
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    document.body.appendChild(canvas);
+    requestAnimationFrame(() => { canvas.style.opacity = "1"; });
+    const ctx = canvas.getContext("2d");
+    const cores = ["#a855f7", "#e879f9", "#7c3aed", "#facc15", "#f472b6", "#ffffff"];
+    const pecas = Array.from({ length: 220 }, () => ({
+      x: Math.random() * innerWidth, y: -30 - Math.random() * innerHeight * 0.7,
+      w: 6 + Math.random() * 7, h: 9 + Math.random() * 9,
+      vy: 2 + Math.random() * 3.4, vx: -1.4 + Math.random() * 2.8,
+      rot: Math.random() * Math.PI, vr: -0.14 + Math.random() * 0.28,
+      cor: cores[Math.floor(Math.random() * cores.length)],
+    }));
+    const inicio = performance.now();
+    const DUR = 6800;
+    setTimeout(() => { img.classList.add("saindo"); canvas.classList.add("saindo"); }, DUR - 900);
+    (function cair(agora) {
+      const t = agora - inicio;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = t < 600 ? t / 600 : (t > DUR - 900 ? Math.max(0, (DUR - t) / 900) : 1);
+      for (const p of pecas) {
+        p.x += p.vx + Math.sin(agora / 320 + p.rot) * 0.9;
+        p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.cor; ctx.shadowColor = p.cor; ctx.shadowBlur = 8;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (agora - inicio < DUR) requestAnimationFrame(cair);
+      else { canvas.remove(); img.remove(); festejando = false; }
+    })(inicio);
+  }
+})();
+
+// 5) Modo Ano Novo: tema dourado/roxo + contagem pra virada + fogos à meia-noite
+(function anoNovo() {
+  const btn = document.getElementById("anoNovoBtn");
+  let alvo = proximaVirada();
+  let restanteAnterior = alvo - new Date();
+  function proximaVirada() {
+    const agora = new Date();
+    return new Date(agora.getFullYear() + 1, 0, 1, 0, 0, 0);
+  }
+  if (btn) btn.addEventListener("click", () => {
+    const ligar = !document.body.classList.contains("theme-ano-novo");
+    document.body.classList.remove("theme-natal");
+    if (typeof nevando !== "undefined") nevando = false;
+    document.body.classList.toggle("theme-ano-novo", ligar);
+    if (ligar) {
+      const banner = document.getElementById("anoNovoBanner");
+      if (banner) banner.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+  const el = (id) => document.getElementById(id);
+  setInterval(() => {
+    const agora = new Date();
+    let restante = alvo - agora;
+    if (restante <= 0 && restanteAnterior > 0) {
+      // Virou o ano com a página aberta: fogos automáticos
+      const fireBtn = document.getElementById("fireBtn");
+      if (fireBtn) fireBtn.click();
+      const msg = document.getElementById("adaptMsg");
+      if (msg) msg.textContent = "Feliz Ano Novo! 🎆 Que a roda gire a seu favor.";
+      alvo = proximaVirada();
+      restante = alvo - agora;
+    }
+    restanteAnterior = restante;
+    const d = Math.floor(restante / 86400000);
+    const h = Math.floor(restante / 3600000) % 24;
+    const m = Math.floor(restante / 60000) % 60;
+    const s = Math.floor(restante / 1000) % 60;
+    if (el("anD")) { el("anD").textContent = d; el("anH").textContent = h; el("anM").textContent = m; el("anS").textContent = s; }
+  }, 1000);
+})();
+
+
+/* Canal do YouTube sem chave: feed publico (RSS) via proxy CORS.
+   Atualiza o ultimo video e lista os anteriores sozinho. */
+(function(){
+  var CHANNEL_ID='UCctw1pwUJPPvg9vWauqsDHg';
+  var feed='https://www.youtube.com/feeds/videos.xml?channel_id='+CHANNEL_ID;
+  var proxies=[
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),
+    'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(feed)
+  ];
+  function fmtViews(n){n=+n;if(!n&&n!==0)return'';return n.toLocaleString('pt-BR')+' visualizações';}
+  function fmtDate(s){var d=new Date(s);if(isNaN(d))return'';
+    var dias=Math.floor((Date.now()-d)/86400000);
+    if(dias<=0)return'hoje';if(dias===1)return'ontem';
+    if(dias<30)return'há '+dias+' dias';
+    if(dias<365){var m=Math.floor(dias/30);return'há '+m+(m===1?' mês':' meses');}
+    var a=Math.floor(dias/365);return'há '+a+(a===1?' ano':' anos');}
+  function txt(el,tag){var e=el.getElementsByTagName(tag)[0];return e?e.textContent:'';}
+  function apply(xml){
+    var doc=new DOMParser().parseFromString(xml,'text/xml');
+    var entries=doc.getElementsByTagName('entry');
+    if(!entries.length)return false;
+    var vids=[];
+    for(var i=0;i<entries.length&&i<5;i++){
+      var e=entries[i];
+      var id=txt(e,'yt:videoId')||txt(e,'videoId');
+      if(!id){var l=e.getElementsByTagName('link')[0];var m=l&&/v=([\w-]{11})/.exec(l.getAttribute('href')||'');id=m?m[1]:'';}
+      if(!id)continue;
+      var stats=e.getElementsByTagName('media:statistics')[0];
+      vids.push({id:id,title:txt(e,'title'),published:txt(e,'published'),
+        views:stats?stats.getAttribute('views'):''});
+    }
+    if(!vids.length)return false;
+    var v=vids[0];
+    var ifr=document.getElementById('canalLatestIframe');
+    var tit=document.getElementById('canalLatestTitle');
+    var meta=document.getElementById('canalLatestMeta');
+    var link=document.getElementById('canalLatestLink');
+    if(ifr)ifr.src='https://www.youtube-nocookie.com/embed/'+v.id;
+    if(tit)tit.textContent=v.title;
+    if(meta)meta.textContent=[fmtViews(v.views),fmtDate(v.published)].filter(Boolean).join(' · ');
+    if(link)link.href='https://www.youtube.com/watch?v='+v.id;
+    var extra=document.getElementById('canalExtra');
+    if(extra&&vids.length>1){
+      extra.innerHTML=vids.slice(1).map(function(x){
+        return '<a class="card glass tilt canal-mini" href="https://www.youtube.com/watch?v='+x.id+'" target="_blank" rel="noopener">'
+          +'<img src="https://i.ytimg.com/vi/'+x.id+'/hqdefault.jpg" alt="" loading="lazy">'
+          +'<h3>'+x.title.replace(/</g,'&lt;')+'</h3>'
+          +'<small>'+[fmtViews(x.views),fmtDate(x.published)].filter(Boolean).join(' · ')+'</small></a>';
+      }).join('');
+    }
+    return true;
+  }
+  function tryProxy(i){
+    if(i>=proxies.length)return;
+    fetch(proxies[i]).then(function(r){return r.text();})
+      .then(function(t){if(!apply(t))tryProxy(i+1);})
+      .catch(function(){tryProxy(i+1);});
+  }
+  if(document.getElementById('canalLatestTitle'))tryProxy(0);
+})();
+
+// ===== Mini-jogo: Pegue a Adaptacao =====
+(function jogoAdaptacao() {
+  const arena = document.getElementById("jogoArena");
+  const roda = document.getElementById("jogoRoda");
+  const overlay = document.getElementById("jogoOverlay");
+  const msg = document.getElementById("jogoMsg");
+  const startBtn = document.getElementById("jogoStart");
+  const elTempo = document.getElementById("jogoTempo");
+  const elPontos = document.getElementById("jogoPontos");
+  const elRecorde = document.getElementById("jogoRecorde");
+  if (!arena || !roda) return;
+  // desenha a rodinha em SVG (8 raios com bolinhas, igual a Roda do Dharma)
+  let svg = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="15" fill="none" stroke="#e879f9" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#facc15"/>';
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const x1 = 50 + Math.cos(a) * 15, y1 = 50 + Math.sin(a) * 15;
+    const x2 = 50 + Math.cos(a) * 38, y2 = 50 + Math.sin(a) * 38;
+    const bx = 50 + Math.cos(a) * 44, by = 50 + Math.sin(a) * 44;
+    svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#a855f7" stroke-width="6" stroke-linecap="round"/>' +
+           '<circle cx="' + bx + '" cy="' + by + '" r="6" fill="#e879f9"/>';
+  }
+  roda.innerHTML = svg + "</svg>";
+  let recorde = 0;
+  try { recorde = parseInt(localStorage.getItem("dovale-jogo-recorde") || "0", 10) || 0; } catch (e) {}
+  elRecorde.textContent = recorde;
+  let jogando = false, pontos = 0, tempo = 30, timer = null, fuga = null;
+  function fugir() {
+    const w = arena.clientWidth, h = arena.clientHeight, s = roda.offsetWidth;
+    roda.style.left = (s / 2 + Math.random() * (w - s)) + "px";
+    roda.style.top = (s / 2 + Math.random() * (h - s)) + "px";
+  }
+  function titulo(p) {
+    if (p >= 45) return "MAHORAGA SUPREMO 👑";
+    if (p >= 35) return "Adaptador Lendário 🔥";
+    if (p >= 25) return "Adaptador Brabo 💪";
+    if (p >= 15) return "Adaptador em evolução 🌀";
+    return "Adaptador Iniciante 🌱";
+  }
+  function fim() {
+    jogando = false;
+    clearInterval(timer); clearInterval(fuga);
+    const novoRecorde = pontos > recorde;
+    if (novoRecorde) {
+      recorde = pontos; elRecorde.textContent = recorde;
+      try { localStorage.setItem("dovale-jogo-recorde", String(recorde)); } catch (e) {}
+    }
+    msg.innerHTML = "Tempo! Você pegou <strong>" + pontos + "</strong> adaptações.<br>" + titulo(pontos) + (novoRecorde && pontos > 0 ? "<br>🏆 Novo recorde!" : "");
+    startBtn.textContent = "↻ Jogar de novo";
+    overlay.classList.remove("oculto");
+  }
+  startBtn.addEventListener("click", () => {
+    pontos = 0; tempo = 30; jogando = true;
+    elPontos.textContent = "0"; elTempo.textContent = "30";
+    overlay.classList.add("oculto");
+    fugir();
+    clearInterval(timer); clearInterval(fuga);
+    timer = setInterval(() => { tempo--; elTempo.textContent = tempo; if (tempo <= 0) fim(); }, 1000);
+    fuga = setInterval(() => { if (jogando) fugir(); }, 900); // foge sozinha tambem
+    roda.style.width = roda.style.height = "";
+  });
+  roda.addEventListener("click", (e) => {
+    if (!jogando) return;
+    pontos++; elPontos.textContent = pontos;
+    // dificuldade: a cada 10 pontos ela encolhe um pouco e foge mais rapido
+    const nivel = Math.floor(pontos / 10);
+    const tam = Math.max(52, 84 - nivel * 8);
+    roda.style.width = roda.style.height = tam + "px";
+    clearInterval(fuga);
+    fuga = setInterval(() => { if (jogando) fugir(); }, Math.max(380, 900 - nivel * 130));
+    if (typeof contarAdaptacao === "function") contarAdaptacao(1);
+    const mais = document.createElement("span");
+    mais.className = "jogo-mais"; mais.textContent = "+1";
+    const r = arena.getBoundingClientRect();
+    mais.style.left = (e.clientX - r.left - 8) + "px";
+    mais.style.top = (e.clientY - r.top - 14) + "px";
+    arena.appendChild(mais);
+    setTimeout(() => mais.remove(), 720);
+    fugir();
+  });
+})();
+
+// ===== Mural de recados (com filtro de palavreado) =====
+(function mural() {
+  const form = document.getElementById("muralForm");
+  const grid = document.getElementById("muralGrid");
+  const aviso = document.getElementById("muralAviso");
+  if (!form || !grid) return;
+  const CHAVE = "dovale-mural";
+  const sementes = [
+    { nome: "Mahoraga 🌀", msg: "Primeiro recado do mural: eu me adaptei a esse site inteiro. Quem pode, pode.", data: "20/12/2026" },
+    { nome: "Luizão", msg: "Funciona não. Pode voltar a dormir.", data: "20/12/2026" },
+  ];
+  function carregar() {
+    try {
+      const bruto = localStorage.getItem(CHAVE);
+      if (bruto) return JSON.parse(bruto);
+    } catch (e) {}
+    return sementes.slice();
+  }
+  function salvar(lista) { try { localStorage.setItem(CHAVE, JSON.stringify(lista.slice(0, 60))); } catch (e) {} }
+  function escapar(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+  function desenhar() {
+    const lista = carregar();
+    grid.innerHTML = lista.map((r, i) =>
+      '<div class="mural-card"><button class="mural-apagar" data-i="' + i + '" title="Apagar este recado" aria-label="Apagar este recado">✕</button><strong>' + escapar(r.nome) + "</strong><p>" + escapar(r.msg) + "</p><small>" + escapar(r.data || "") + "</small></div>"
+    ).join("");
+    grid.querySelectorAll(".mural-apagar").forEach((b) => b.addEventListener("click", () => {
+      const l = carregar(); l.splice(+b.dataset.i, 1); salvar(l); desenhar();
+      aviso.className = "mural-aviso ok"; aviso.textContent = "Recado apagado do mural. 🗑️";
+    }));
+  }
+  // filtro: normaliza acento, leetspeak e espacos pra ninguem disfarcar palavreado
+  const proibidas = ["caralho","porra","puta","puto","merda","bosta","foda","foder","fodase","cuzao","buceta","pica","piroca","rola","xoxota","viado","bicha","corno","arrombado","desgracado","filhodaputa","fdp","vtnc","vsf","pqp","krl","cacete","bucet","pau no cu","tomar no cu","vai se foder","se fode","otario","idiota","imbecil","retardado","nazista","hitler","macaco preto","preto fedido","se mata","suicid","cu","bct","kct","prr","crl","fdc","arrombada","vadia","piranha","galinha","safada","safado","tesao","sexo","nudes","onlyfans","aposta","cassino","bet365","pix gratis","ganhe dinheiro"];
+  function normalizar(t) {
+    return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a")
+      .replace(/5/g, "s").replace(/7/g, "t").replace(/@/g, "a").replace(/\$/g, "s");
+  }
+  function temPalavreado(t) {
+    const norm = normalizar(t);
+    const compacto = norm.replace(/[^a-z]/g, "").replace(/(.)\1{2,}/g, "$1$1");
+    if (/(https?:|www\.|\.com|\.br|discord\.gg)/.test(norm)) return true; // sem link/spam
+    return proibidas.some((p) => {
+      const pc = p.replace(/[^a-z]/g, "");
+      return compacto.includes(pc) || new RegExp("(^|[^a-z])" + p.replace(/ /g, "\\s+") + "([^a-z]|$)").test(norm);
+    });
+  }
+  let ultimoEnvio = 0;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nome = document.getElementById("muralNome").value.trim();
+    const texto = document.getElementById("muralMsg").value.trim();
+    aviso.className = "mural-aviso";
+    if (nome.length < 2 || texto.length < 2) { aviso.textContent = "Escreve seu nome e um recadinho de verdade, vai. 😅"; aviso.classList.add("erro"); return; }
+    if (Date.now() - ultimoEnvio < 8000) { aviso.textContent = "Calma aí, um recado de cada vez. Espera uns segundinhos. ⏳"; aviso.classList.add("erro"); return; }
+    if (temPalavreado(nome) || temPalavreado(texto)) {
+      aviso.textContent = "Ôpa! O Mahoraga barrou esse recado: nada de palavreado nem link no mural. Reescreve bonitinho que passa. 🌀";
+      aviso.classList.add("erro");
+      form.classList.remove("treme"); void form.offsetWidth; form.classList.add("treme");
+      return;
+    }
+    const lista = carregar();
+    lista.unshift({ nome: nome, msg: texto, data: new Date().toLocaleDateString("pt-BR") });
+    salvar(lista); desenhar();
+    ultimoEnvio = Date.now();
+    document.getElementById("muralMsg").value = "";
+    aviso.textContent = "Recado marcado no mural! Valeu pela visita. 💜";
+    aviso.classList.add("ok");
+  });
+  desenhar();
+})();
+
+// ===== Modo Festa: rave roxa com lasers =====
+(function modoFesta() {
+  const btn = document.getElementById("festaBtn");
+  if (!btn) return;
+  let ligado = false, raf = null, intervalos = [], canvas = null, disco = null, flash = null, bonequinho = null, ligouMusica = false;
+  function criarCanvas() {
+    canvas = document.createElement("canvas");
+    canvas.className = "lasers-canvas";
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    document.body.appendChild(canvas);
+    requestAnimationFrame(() => canvas.classList.add("ativo"));
+    const ctx = canvas.getContext("2d");
+    const cores = ["#e879f9", "#a855f7", "#22d3ee", "#f472b6", "#facc15", "#4ade80"];
+    function desenhar(t) {
+      if (!ligado) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = "lighter";
+      const origens = [
+        { x: 0, y: 0 }, { x: canvas.width, y: 0 },
+        { x: canvas.width / 2, y: -20 },
+        { x: 0, y: canvas.height }, { x: canvas.width, y: canvas.height },
+      ];
+      origens.forEach((o, i) => {
+        for (let j = 0; j < 3; j++) {
+          const ang = Math.sin(t / (620 + i * 130 + j * 210) + i * 1.7 + j * 2.1) * 1.15 + (o.y > canvas.height / 2 ? -Math.PI / 2 : Math.PI / 2);
+          const comp = Math.hypot(canvas.width, canvas.height);
+          const x2 = o.x + Math.cos(ang) * comp, y2 = o.y + Math.sin(ang) * comp;
+          const cor = cores[(i + j + Math.floor(t / 900)) % cores.length];
+          ctx.strokeStyle = cor; ctx.shadowColor = cor; ctx.shadowBlur = 6;
+          ctx.globalAlpha = 0.5; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.globalAlpha = 0.9; ctx.lineWidth = 1.2; ctx.strokeStyle = "#ffffff";
+          ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.shadowColor = "#e879f9"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(o.x, o.y, 5, 0, Math.PI * 2); ctx.fill();
+      });
+      // feixes de luz de palco varrendo
+      for (let i = 0; i < 4; i++) {
+        const cx = canvas.width * (0.15 + i * 0.23) + Math.sin(t / 800 + i * 2) * canvas.width * 0.16;
+        const grad = ctx.createLinearGradient(cx, 0, cx, canvas.height);
+        grad.addColorStop(0, "rgba(217,70,239,.20)"); grad.addColorStop(1, "rgba(217,70,239,0)");
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, 0); ctx.lineTo(cx + 14, 0);
+        ctx.lineTo(cx + canvas.width * 0.09, canvas.height); ctx.lineTo(cx - canvas.width * 0.09, canvas.height);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      raf = requestAnimationFrame(desenhar);
+    }
+    raf = requestAnimationFrame(desenhar);
+  }
+  function confeteContinuo() {
+    const c = document.createElement("canvas");
+    c.className = "confete-canvas"; c.style.zIndex = "58";
+    c.width = innerWidth; c.height = innerHeight;
+    document.body.appendChild(c);
+    requestAnimationFrame(() => { c.style.opacity = "1"; });
+    const ctx = c.getContext("2d");
+    const cores = ["#a855f7", "#e879f9", "#22d3ee", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
+    const pecas = Array.from({ length: 85 }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      w: 6 + Math.random() * 7, h: 9 + Math.random() * 9,
+      vy: 2 + Math.random() * 3.2, vx: -1.2 + Math.random() * 2.4,
+      rot: Math.random() * Math.PI, vr: -0.14 + Math.random() * 0.28,
+      cor: cores[Math.floor(Math.random() * cores.length)],
+    }));
+    (function cair() {
+      if (!ligado) { c.remove(); return; }
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (const p of pecas) {
+        p.x += p.vx + Math.sin(performance.now() / 320 + p.rot) * 0.9;
+        p.y += p.vy; p.rot += p.vr;
+        if (p.y > innerHeight + 30) { p.y = -30; p.x = Math.random() * innerWidth; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.cor;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      requestAnimationFrame(cair);
+    })();
+  }
+  function ligar() {
+    ligado = true;
+    document.body.classList.add("modo-festa");
+    btn.classList.add("ativo");
+    criarCanvas();
+    confeteContinuo();
+    disco = document.createElement("div"); disco.className = "disco-ball";
+    document.body.appendChild(disco);
+    requestAnimationFrame(() => disco.classList.add("ativo"));
+    flash = document.createElement("div"); flash.className = "festa-flash";
+    document.body.appendChild(flash);
+    intervalos.push(setInterval(() => { flash.classList.remove("pisca"); void flash.offsetWidth; flash.classList.add("pisca"); }, 1580));
+    bonequinho = document.createElement("img");
+    bonequinho.src = "bonequinho-musculo.png"; bonequinho.alt = ""; bonequinho.className = "bonequinho-danca";
+    document.body.appendChild(bonequinho);
+    // fogos de tempos em tempos
+    const fireBtn = document.getElementById("fireBtn");
+    if (fireBtn) { fireBtn.click(); intervalos.push(setInterval(() => fireBtn.click(), 9000)); }
+    // hard techno tocando (se ja estiver tocando outra faixa, nao mexe)
+    ligouMusica = false;
+    if (typeof beatTimer === "undefined" || !beatTimer) {
+      const hardBtn = document.querySelector('[data-track="hard"]');
+      if (hardBtn) hardBtn.click();
+      const playBtn = document.getElementById("playBtn");
+      if (playBtn) { playBtn.click(); ligouMusica = true; }
+    }
+    const msg = document.getElementById("adaptMsg");
+    if (msg) msg.textContent = "MODO FESTA LIGADO! Rave roxa no Hub inteiro. 🪩";
+  }
+  function desligar() {
+    ligado = false;
+    document.body.classList.remove("modo-festa");
+    btn.classList.remove("ativo");
+    intervalos.forEach(clearInterval); intervalos = [];
+    if (raf) cancelAnimationFrame(raf);
+    [canvas, disco, flash, bonequinho].forEach((el) => { if (el) el.remove(); });
+    canvas = disco = flash = bonequinho = null;
+    if (ligouMusica) { const playBtn = document.getElementById("playBtn"); if (playBtn && beatTimer) playBtn.click(); ligouMusica = false; }
+    const msg = document.getElementById("adaptMsg");
+    if (msg) msg.textContent = "Modo festa desligado. A rave acabou... por enquanto. 😌";
+  }
+  btn.addEventListener("click", () => { ligado ? desligar() : ligar(); });
+  addEventListener("resize", () => { if (canvas) { canvas.width = innerWidth; canvas.height = innerHeight; } });
+})();

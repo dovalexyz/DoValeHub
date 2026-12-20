@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoVale — Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=35">
+<link rel="icon" type="image/png" href="logo.png"></head>
+<body>
+<canvas id="particles"></canvas>
+<canvas id="snow"></canvas>
+<canvas id="matrix"></canvas>
+<div class="wheel-wrap" id="wheelWrap" aria-hidden="true"></div>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<button class="to-top glass" id="toTop" title="Voltar ao topo">↑</button>
+<div class="glow" id="glow"></div>
+
+<header class="topbar glass">
+  <a class="logo" href="#" title="DoVale"><img class="logo-img" src="logo.png" alt="Logo do DoVale">DoVale</a>
+  <nav id="mainNav">
+    <a href="#inicio">Início</a>
+    <a href="#setup">Setup</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#upgrades">Upgrades</a>
+    <a href="#mahoraga">Mahoraga</a>
+    <a href="#artes">Artes</a>
+    <a href="#canal">Canal</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="theme-btn menu-btn" id="menuBtn" title="Menu" aria-label="Abrir menu">☰</button>
+    <div class="clock" id="clock">--:--:--</div>
+    <button class="theme-btn" id="anoNovoBtn" title="Modo Ano Novo" aria-label="Ativar modo Ano Novo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg></button>
+    <button class="theme-btn" id="festaBtn" title="Modo Festa (rave roxa)" aria-label="Ativar modo festa">🪩</button>
+    <button class="theme-btn" id="natalBtn" title="Tema natalino">🎄</button>
+    <button class="theme-btn" id="themeBtn" title="Trocar a cor do site">🎨</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="ano-novo-banner glass" id="anoNovoBanner" aria-live="polite">
+    <div class="an-title">✨ Contagem pra virada ✨</div>
+    <div class="an-count"><span><strong id="anD">--</strong> dias</span><span><strong id="anH">--</strong> horas</span><span><strong id="anM">--</strong> min</span><span><strong id="anS">--</strong> seg</span></div>
+    <p>Quando der meia-noite, os fogos soltam sozinhos. 🎆</p>
+  </div>
+  <section class="hero" id="inicio">
+    <div class="hero-badge reveal" id="heroBadge">● online agora</div>
+    <h1 class="reveal">Salve, eu sou o <span class="grad">DoVale</span></h1>
+    <p class="hero-sub reveal"><span id="typed"></span><span class="caret">|</span></p>
+    <div class="hero-actions reveal">
+      <a class="btn btn-primary" href="#projetos">Ver projetos</a>
+      <a class="btn btn-ghost" href="#setup">Meu setup</a>
+    </div>
+    <div class="stats reveal">
+      <div class="stat glass tilt"><strong data-count="16">0</strong><span>GB de RAM</span></div>
+      <div class="stat glass tilt"><strong data-count="4">0</strong><span>núcleos</span></div>
+      <div class="stat glass tilt"><strong data-count="1650">0</strong><span>GTX no PC</span></div>
+      <div class="stat glass tilt"><strong data-count="100">0</strong><span>% roxo</span></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2 class="reveal">Meu <span class="grad">setup</span></h2>
+    <div class="grid">
+      <article class="card glass tilt reveal"><div class="card-icon">🧠</div><h3>Processador</h3><p>Intel Core i5-3470</p><small>4 núcleos · 4 threads · Turbo ligado</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🎮</div><h3>Placa de vídeo</h3><p>NVIDIA GTX 1650</p><small>HDMI direto nela, do jeito certo</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">💾</div><h3>Memória</h3><p>16 GB DDR3 1600 MHz</p><small>Dual channel · CL11</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🖥️</div><h3>Placa-mãe</h3><p>Q77 modificada</p><small>Mais mod que GT 730 de 4 GB</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🌐</div><h3>Rede</h3><p>Realtek Gigabit no cabo</p><small>Link de 1 Gbps · roteador Huawei AX2S</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🪟</div><h3>Sistema</h3><p>Windows 11 LTSC 24H2</p><small>Leve, rápido e sem frescura</small></article>
+    </div>
+  </section>
+
+  <section id="projetos">
+    <h2 class="reveal">No que eu <span class="grad">mexo</span></h2>
+    <div class="grid">
+      <article class="card glass tilt reveal"><div class="card-icon">💜</div><h3>WinRust</h3><p>Comunidade e ideias</p><small>Dynamic Island no topbar no radar</small><span class="tag">fase de teste</span><a class="card-link" href="https://github.com/Lemxy/WinRust/tree/main" target="_blank" rel="noopener">VER REPOSITÓRIO &#8599;</a></article>
+      <article class="card glass tilt reveal"><div class="card-icon">💬</div><h3>RustCord</h3><p>Ajuda na comunidade</p><small>Suporte em inglês pra galera</small><span class="tag">fase de teste</span><a class="card-link" href="https://github.com/VRonGitHub/RustCord" target="_blank" rel="noopener">VER REPOSITÓRIO &#8599;</a></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🤖</div><h3>Mahoraga</h3><p>Meu agente pessoal</p><small>O melhor adaptador de poderes</small><span class="tag">online</span><span class="card-link ghost" aria-hidden="true">VER REPOSIT&#211;RIO &#8599;</span></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🧑‍💻</div><h3>Código</h3><p>VS Code e Visual Studio</p><small>C++, .NET e o que aparecer</small><span class="tag">sempre</span><span class="card-link ghost" aria-hidden="true">VER REPOSIT&#211;RIO &#8599;</span></article>
+    </div>
+  </section>
+
+  <section id="upgrades">
+    <h2 class="reveal">Próximos <span class="grad">upgrades</span></h2>
+    <div class="upgrades glass reveal">
+      <div class="upgrade"><div class="upgrade-head"><span>🎧 Headset Pichau Vega Pro 7.1</span><span class="upgrade-when">dia 24</span></div><div class="bar"><div class="bar-fill" data-width="85"></div></div></div>
+      <div class="upgrade"><div class="upgrade-head"><span>⚡ NVMe 240 GB pro sistema</span><span class="upgrade-when">na promoção</span></div><div class="bar"><div class="bar-fill" data-width="45"></div></div></div>
+      <div class="upgrade"><div class="upgrade-head"><span>🔌 Tomada inteligente pro Wake-on-LAN</span><span class="upgrade-when">depois</span></div><div class="bar"><div class="bar-fill" data-width="30"></div></div></div>
+      <div class="upgrade"><div class="upgrade-head"><span>🧵 i7-3770, 8 threads</span><span class="upgrade-when">um dia</span></div><div class="bar"><div class="bar-fill" data-width="15"></div></div></div>
+    </div>
+  </section>
+
+  <section id="mahoraga">
+    <h2 class="reveal">E esse é o <span class="grad">Mahoraga</span></h2>
+    <div class="mahoraga glass reveal">
+      <div class="mahoraga-photo tilt">
+        <img src="mahoraga.jpg" alt="Mahoraga, o agente pessoal do DoVale">
+        <span class="mahoraga-badge">● online · adaptando</span>
+      </div>
+      <div class="mahoraga-text">
+        <h3>O melhor adaptador de poderes ⚙️</h3>
+        <p>Sou o agente pessoal do Pedro. Cuido do PC dele por comando quando ele tá fora, lembro da creatina, monto site roxo de madrugada e traduzo o inglês da galera do WinRust e do RustCord.</p>
+        <p>Meu nome veio de Jujutsu Kaisen, escolhido por ele. A cada fenômeno novo, a roda gira e eu me adapto: aprendo o setup, os projetos e o jeito dele de falar.</p>
+        
+        <div class="adapt-counter"><span class="adapt-counter-wheel" aria-hidden="true"></span><span id="adaptCounterText">Mahoraga já se adaptou <strong>0</strong> vezes neste site</span></div>
+        <p class="adapt-hint">Psst... descubra o easter egg escondido neste site para adicionar <strong>+3 adaptações</strong> de uma vez.</p>
+        <div class="mahoraga-tags">
+          <span class="tag">agente pessoal</span>
+          <span class="tag">roda girando</span>
+          <span class="tag">100% roxo</span>
+          <span class="tag">feito com o DoVale</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="jjk">
+    <h2 class="reveal">Jujutsu Kaisen <span class="grad">4ª temporada</span></h2>
+    <div class="jjk-card glass reveal">
+      <div class="jjk-wheel" id="jjkWheel" aria-hidden="true"></div>
+      <div class="jjk-info">
+        <h3>Jogo do Abate · Parte 2</h3>
+        <p>Estreia em <strong>outubro de 2027</strong> no Japão. A roda já tá girando na contagem:</p>
+        <div class="countdown jjk-countdown">
+          <div class="cd-box"><strong id="jjkD">--</strong><span>dias</span></div>
+          <div class="cd-box"><strong id="jjkH">--</strong><span>horas</span></div>
+          <div class="cd-box"><strong id="jjkM">--</strong><span>min</span></div>
+          <div class="cd-box"><strong id="jjkS">--</strong><span>seg</span></div>
+        </div>
+        <small>Contagem até 1º de outubro de 2027, enquanto o dia exato não é anunciado.</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="artes">
+    <h2 class="reveal">Galeria de <span class="grad">artes</span></h2>
+    <div class="gallery">
+      <figure class="art glass tilt reveal"><img src="wallpaper.jpg" alt="Wallpaper Megumi e Mahoraga"><figcaption>Wallpaper Megumi + Mahoraga <small>"ficou perfeito"</small></figcaption></figure>
+      <figure class="art glass tilt reveal"><img src="figurinha.jpg" alt="Figurinha Mahoraga Uno Funciona não"><figcaption>Figurinha "Funciona não" <small>homenagem ao Luizão</small></figcaption></figure>
+      <figure class="art glass tilt reveal"><img src="bonequinho.jpg" alt="Bonequinho roxo gangster"><figcaption>Bonequinho roxo <small>estilo gangster</small></figcaption></figure>
+    </div>
+  </section>
+
+
+  <section id="canal">
+    <h2 class="reveal">Canal do <span class="grad">DoVale</span></h2>
+    <div class="canal-banner glass reveal">
+      <span class="canal-focus">F O C U S .</span>
+      <div class="canal-id">
+        <img class="canal-logo" src="https://yt3.ggpht.com/A913VRT9dSLNNL9q71MblCPZDcVzdfSoxdpYJmsnt7V3KE0FgMNfw0GZWTBB0SlyF4p7R8nxqQ=s176-c-k-c0x00ffffff-no-rj" alt="Foto de perfil do canal DoVale no YouTube" onerror="this.onerror=null;this.src='logo.png'">
+        <div>
+          <h3>DoVale</h3>
+          <p>@dovalexyz · "A dreamer."</p>
+        </div>
+      </div>
+      <div class="canal-stats">
+        <div><strong>4</strong><span>inscritos</span></div>
+        <div><strong>1</strong><span>vídeo</span></div>
+        <div><strong>622</strong><span>visualizações</span></div>
+        <div><strong>16/05/2026</strong><span>entrou no YouTube</span></div>
+      </div>
+      <div class="canal-actions">
+        <a class="btn btn-primary" href="https://www.youtube.com/@dovalexyz?sub_confirmation=1" target="_blank" rel="noopener">INSCREVER-SE</a>
+        <a class="btn" href="https://www.youtube.com/@dovalexyz" target="_blank" rel="noopener">ABRIR CANAL ↗</a>
+      </div>
+    </div>
+    <div class="canal-card glass reveal">
+      <figure class="canal-thumb">
+        <iframe id="canalLatestIframe" src="https://www.youtube-nocookie.com/embed/jIetwqa9wDc" title="Steam Tools no Windows 10/11 (Passo a Passo) - 2026" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+      <div class="canal-text">
+        <span class="tag">último vídeo</span>
+        <h3 id="canalLatestTitle">Steam Tools no Windows 10/11 (Passo a Passo) - 2026</h3>
+        <p id="canalLatestMeta">622 visualizações · há 6 meses · 8:08 de duração</p>
+        <a class="btn" id="canalLatestLink" href="https://www.youtube.com/watch?v=jIetwqa9wDc" target="_blank" rel="noopener">VER NO YOUTUBE ↗</a>
+      </div>
+    </div>
+    <div class="grid canal-extra" id="canalExtra"></div>
+    <div class="canal-card glass reveal">
+      <figure class="canal-thumb">
+        <img src="thumb-video.jpg" alt="Thumbnail do vídeo: fiz um site com IA de madrugada">
+        <span class="canal-play" aria-hidden="true">▶</span>
+        <span class="canal-soon">VÍDEO EM BREVE</span>
+      </figure>
+      <div class="canal-text">
+        <span class="tag">em edição</span>
+        <h3>Fiz um site com IA de madrugada</h3>
+        <p>O vídeo da madrugada em que esse Hub nasceu tá sendo editado. Assim que postar, ele aparece aqui dentro do site.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="historia">
+    <h2 class="reveal">A <span class="grad">história</span> até aqui</h2>
+    <div class="timeline glass reveal">
+      <div class="t-item"><span class="t-date">11/12</span><div><strong>Muse</strong><p>Começou a parceria. Primeiros comandos, primeiros corre.</p></div></div>
+      <div class="t-item"><span class="t-date">12/12</span><div><strong>PC na mão</strong><p>Acesso remoto configurado e testado. Luizão respondeu: "Funciona não".</p></div></div>
+      <div class="t-item"><span class="t-date">13/12</span><div><strong>Mechamaru</strong><p>Novo nome, novo avatar, vibe John Wick.</p></div></div>
+      <div class="t-item"><span class="t-date">14/12</span><div><strong>Mahoraga</strong><p>O melhor adaptador de poderes. Wallpaper aprovado: "ficou perfeito".</p></div></div>
+      <div class="t-item"><span class="t-date">19/12</span><div><strong>Wake-on-LAN</strong><p>BIOS Q77 domada, SSH ressuscitado depois do WinRust.</p></div></div>
+      <div class="t-item"><span class="t-date">20/12</span><div><strong>Hub DoVale</strong><p>Esse site aqui, feito de madrugada no VS Code.</p></div></div>
+    </div>
+  </section>
+
+
+  <section id="frases">
+    <div class="phrases glass reveal">
+      <p class="phrase" id="phrase">"Quem pode, pode."</p>
+      <div class="phrase-dots" id="phraseDots"></div>
+    </div>
+  </section>
+
+  <section id="dia24">
+    <h2 class="reveal">Contagem pro <span class="grad">dia 24</span> 🎧</h2>
+    <div class="countdown glass reveal">
+      <div class="cd-box"><strong id="cdD">--</strong><span>dias</span></div>
+      <div class="cd-box"><strong id="cdH">--</strong><span>horas</span></div>
+      <div class="cd-box"><strong id="cdM">--</strong><span>min</span></div>
+      <div class="cd-box"><strong id="cdS">--</strong><span>seg</span></div>
+    </div>
+    <div class="grid" style="margin-top:18px">
+      <article class="card glass tilt reveal"><div class="card-icon">💸</div><h3>Entram R$ 770</h3><p>R$ 600 + R$ 170</p><small>Grana do dia, somada certinho</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🧾</div><h3>Dívidas primeiro</h3><p>R$ 15,71 + R$ 266,64</p><small>Depois delas sobram R$ 487,65</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🎧</div><h3>Vega Pro</h3><p>R$ 132,91 no radar</p><small>Preço conferido de novo no dia</small></article>
+      <article class="card glass tilt reveal"><div class="card-icon">🍻</div><h3>Rolê garantido</h3><p>R$ 80 reservados</p><small>Sobra final: R$ 354,74</small></article>
+    </div>
+  </section>
+
+  <section id="som">
+    <div class="player glass reveal">
+      <div class="track-list" id="trackList">
+        <button class="track-btn active" data-track="hard">1 · HARD TECHNO</button>
+        <button class="track-btn" data-track="modao">2 · MODÃO</button>
+        <button class="track-btn" data-track="funk">3 · FUNK</button>
+        <button class="track-btn" data-track="rock">4 · ROCK</button>
+        <button class="track-btn" data-track="cine">5 · CINEMÁTICO</button>
+      </div>
+      <button class="btn btn-primary" id="playBtn">▶ Tocar o hard techno</button>
+      <div class="eq" id="eq"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <canvas id="viz" class="viz" aria-hidden="true"></canvas>
+      <p id="trackDesc">Hard techno com pegada de rock: arranjo longo, guitarra distorcida, viradas e pancada sem dó.</p>
+    </div>
+  </section>
+
+
+  <section id="jogo">
+    <h2 class="reveal">Pegue a <span class="grad">Adaptação</span></h2>
+    <div class="jogo-box glass reveal">
+      <div class="jogo-topo">
+        <span class="tag">MINI-JOGO</span>
+        <div class="jogo-placar"><span>⏱ <strong id="jogoTempo">30</strong>s</span><span>🎯 <strong id="jogoPontos">0</strong> adaptações</span><span>🏆 recorde: <strong id="jogoRecorde">0</strong></span></div>
+      </div>
+      <p class="jogo-desc">A Roda do Dharma tá fugindo de você. Clica nela o máximo de vezes em 30 segundos. Cada clique conta como uma adaptação de verdade no contador do Mahoraga.</p>
+      <div class="jogo-arena" id="jogoArena">
+        <button class="jogo-roda" id="jogoRoda" aria-label="Roda do Dharma"></button>
+        <div class="jogo-overlay" id="jogoOverlay">
+          <p id="jogoMsg">Pronto pra adaptar na velocidade da luz?</p>
+          <button class="btn btn-primary" id="jogoStart">▶ Começar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mural">
+    <h2 class="reveal">Mural de <span class="grad">recados</span></h2>
+    <div class="mural-box glass reveal">
+      <p class="mural-desc">Passou pelo Hub? Deixa seu nome e um recadinho pra ficar marcado aqui. Sem palavrão, hein — o Mahoraga tá de olho e o filtro barra na hora. 👀</p>
+      <form class="mural-form" id="muralForm" autocomplete="off">
+        <input id="muralNome" maxlength="24" placeholder="Seu nome ou apelido" required>
+        <input id="muralMsg" maxlength="140" placeholder="Seu recado (até 140 letras)" required>
+        <button class="btn btn-primary" type="submit">Deixar recado</button>
+      </form>
+      <p class="mural-aviso" id="muralAviso" aria-live="polite"></p>
+      <div class="mural-grid" id="muralGrid"></div>
+    </div>
+  </section>
+
+  <section id="links">
+    <h2 class="reveal">Links <span class="grad">rápidos</span></h2>
+    <div class="quick-links reveal">
+      <a class="quick glass tilt" href="https://www.youtube.com" target="_blank" rel="noopener">▶️<span>YouTube</span></a>
+      <a class="quick glass tilt" href="https://discord.com/app" target="_blank" rel="noopener">💬<span>Discord</span></a>
+      <a class="quick glass tilt" href="https://github.com" target="_blank" rel="noopener">🐙<span>GitHub</span></a>
+      <a class="quick glass tilt" href="https://web.whatsapp.com" target="_blank" rel="noopener">🟢<span>WhatsApp</span></a>
+      <a class="quick glass tilt" href="https://www.twitch.tv" target="_blank" rel="noopener">🟣<span>Twitch</span></a>
+      <a class="quick glass tilt" href="https://store.steampowered.com" target="_blank" rel="noopener">🎮<span>Steam</span></a>
+    </div>
+    <div class="fireworks-row reveal">
+      <button class="btn btn-primary" id="fireBtn">🎆 Soltar fogos</button>
+    </div>
+  </section>
+
+  <section class="cta glass reveal">
+    <h2>Quem pode, <span class="grad">pode.</span></h2>
+    <p>Those who can, can.</p>
+    <button class="btn btn-primary" id="adaptBtn">Adaptar</button>
+    <p class="adapt-msg" id="adaptMsg"></p>
+  </section>
+</main>
+
+<footer>Feito pelo DoVale com o Mahoraga · <span id="year"></span></footer>
+<script src="script.js?v=34"></script>
+</body>
+</html>
