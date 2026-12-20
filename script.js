@@ -1220,7 +1220,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   function desenhar() {
     const lista = carregar();
     grid.innerHTML = lista.map((r, i) =>
-      '<div class="mural-card"><button class="mural-apagar" data-i="' + i + '" title="Apagar este recado" aria-label="Apagar este recado">✕</button><strong>' + escapar(r.nome) + "</strong><p>" + escapar(r.msg) + "</p><small>" + escapar(r.data || "") + "</small></div>"
+      '<div class="mural-card">' + (document.body.classList.contains("admin") ? '<button class="mural-apagar" data-i="' + i + '" title="Apagar este recado" aria-label="Apagar este recado">✕</button>' : '') + '<strong>' + escapar(r.nome) + "</strong><p>" + escapar(r.msg) + "</p><small>" + escapar(r.data || "") + "</small></div>"
     ).join("");
     grid.querySelectorAll(".mural-apagar").forEach((b) => b.addEventListener("click", () => {
       const l = carregar(); l.splice(+b.dataset.i, 1); salvar(l); desenhar();
@@ -1266,6 +1266,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     aviso.classList.add("ok");
   });
   desenhar();
+  window.__redesenharMural = desenhar;
 })();
 
 // ===== Modo Festa: rave roxa com lasers =====
@@ -1394,4 +1395,145 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   }
   btn.addEventListener("click", () => { ligado ? desligar() : ligar(); });
   addEventListener("resize", () => { if (canvas) { canvas.width = innerWidth; canvas.height = innerHeight; } });
+})();
+
+// ===== Painel de administracao secreto (digite: dovaleadmin) =====
+(function painelAdmin() {
+  const CHAVE_SENHA = "dovale-admin-senha";
+  const CHAVE_TEXTOS = "dovale-textos-editados";
+  let sequencia = "";
+  let painel = null, logado = false;
+  async function hash(texto) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("hub-dovale:" + texto));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) { return "simples:" + texto; }
+  }
+  function editaveis() {
+    return Array.from(document.querySelectorAll("main h1, main h2, main h3, main p, .hero-badge, footer"));
+  }
+  function restaurarTextos() {
+    try {
+      const salvos = JSON.parse(localStorage.getItem(CHAVE_TEXTOS) || "{}");
+      editaveis().forEach((el, i) => { if (salvos[i] !== undefined) el.innerHTML = salvos[i]; });
+    } catch (e) {}
+  }
+  restaurarTextos();
+  function fechar() { if (painel) { painel.classList.remove("aberto"); setTimeout(() => { painel.remove(); painel = null; }, 360); } }
+  function entrarAdmin() {
+    logado = true;
+    document.body.classList.add("admin");
+    if (!document.querySelector(".admin-selo")) {
+      const selo = document.createElement("div");
+      selo.className = "admin-selo"; selo.textContent = "🛡️ MODO ADMIN";
+      document.body.appendChild(selo);
+    }
+    if (window.__redesenharMural) window.__redesenharMural();
+  }
+  function sairAdmin() {
+    logado = false;
+    document.body.classList.remove("admin", "editando");
+    editaveis().forEach((el) => el.removeAttribute("contenteditable"));
+    const selo = document.querySelector(".admin-selo"); if (selo) selo.remove();
+    if (window.__redesenharMural) window.__redesenharMural();
+  }
+  function abrir() {
+    if (painel) return;
+    const temSenha = !!localStorage.getItem(CHAVE_SENHA);
+    painel = document.createElement("div");
+    painel.className = "admin-painel";
+    if (!logado) {
+      painel.innerHTML = '<div class="admin-caixa"><h3>🛡️ Área do DoVale</h3><p class="admin-sub">' +
+        (temSenha ? "Digita sua senha de admin pra entrar." : "Primeira vez aqui: cria sua senha de admin. Guarda bem, é ela que libera o painel.") +
+        '</p><input type="password" id="adminSenha" placeholder="Senha de admin" autocomplete="off">' +
+        '<button class="btn btn-primary" id="adminEntrar" style="width:100%">' + (temSenha ? "Entrar" : "Criar senha e entrar") + '</button>' +
+        '<p class="admin-aviso" id="adminAviso"></p>' +
+        '<button class="btn admin-fechar" id="adminFechar">Fechar</button></div>';
+    } else {
+      painel.innerHTML = '<div class="admin-caixa"><h3>🛡️ Painel do DoVale</h3><p class="admin-sub">Você tá no comando. Os ✕ do mural só aparecem pra você agora.</p>' +
+        '<div class="admin-grade">' +
+        '<button class="btn" id="admEditar">✏️ Editar textos ao vivo</button>' +
+        '<button class="btn" id="admSalvarTextos">💾 Salvar textos</button>' +
+        '<button class="btn" id="admRestaurarTextos">↩️ Restaurar textos</button>' +
+        '<button class="btn" id="admLimparMural">🧹 Limpar mural</button>' +
+        '<button class="btn" id="admZerarContadores">🌀 Zerar contadores</button>' +
+        '<button class="btn" id="admTrocarSenha">🔑 Trocar senha</button>' +
+        '<button class="btn" id="admFesta">🪩 Ligar/desligar festa</button>' +
+        '<button class="btn" id="admSair">🚪 Sair do admin</button>' +
+        '</div><p class="admin-aviso" id="adminAviso"></p>' +
+        '<button class="btn admin-fechar" id="adminFechar">Fechar painel</button></div>';
+    }
+    document.body.appendChild(painel);
+    requestAnimationFrame(() => painel.classList.add("aberto"));
+    painel.addEventListener("click", (e) => { if (e.target === painel) fechar(); });
+    document.getElementById("adminFechar").addEventListener("click", fechar);
+    const aviso = document.getElementById("adminAviso");
+    if (!logado) {
+      const campo = document.getElementById("adminSenha");
+      campo.focus();
+      async function tentar() {
+        const senha = campo.value;
+        if (senha.length < 4) { aviso.textContent = "Senha de pelo menos 4 letras/números, mn."; return; }
+        const h = await hash(senha);
+        if (!temSenha) { localStorage.setItem(CHAVE_SENHA, h); entrarAdmin(); fechar(); setTimeout(abrir, 380); }
+        else if (h === localStorage.getItem(CHAVE_SENHA)) { entrarAdmin(); fechar(); setTimeout(abrir, 380); }
+        else { aviso.textContent = "Senha errada. O Mahoraga tá de olho. 👀"; campo.value = ""; }
+      }
+      document.getElementById("adminEntrar").addEventListener("click", tentar);
+      campo.addEventListener("keydown", (e) => { if (e.key === "Enter") tentar(); });
+    } else {
+      document.getElementById("admEditar").addEventListener("click", () => {
+        const ligando = !document.body.classList.contains("editando");
+        document.body.classList.toggle("editando", ligando);
+        editaveis().forEach((el) => ligando ? el.setAttribute("contenteditable", "true") : el.removeAttribute("contenteditable"));
+        aviso.textContent = ligando ? "Modo edição ligado: clica em qualquer título ou texto e escreve. Depois aperta Salvar textos." : "Modo edição desligado.";
+        if (ligando) fechar();
+      });
+      document.getElementById("admSalvarTextos").addEventListener("click", () => {
+        const salvos = {};
+        editaveis().forEach((el, i) => { salvos[i] = el.innerHTML; });
+        localStorage.setItem(CHAVE_TEXTOS, JSON.stringify(salvos));
+        aviso.textContent = "Textos salvos neste navegador. 💾";
+      });
+      document.getElementById("admRestaurarTextos").addEventListener("click", () => {
+        localStorage.removeItem(CHAVE_TEXTOS);
+        aviso.textContent = "Textos originais voltam ao atualizar a página (F5).";
+      });
+      document.getElementById("admLimparMural").addEventListener("click", () => {
+        localStorage.removeItem("dovale-mural");
+        if (window.__redesenharMural) window.__redesenharMural();
+        aviso.textContent = "Mural limpo, só ficaram os recados de estreia.";
+      });
+      document.getElementById("admZerarContadores").addEventListener("click", () => {
+        localStorage.removeItem("dovale-adaptacoes");
+        localStorage.removeItem("dovale-jogo-recorde");
+        aviso.textContent = "Contadores zerados. Atualiza a página pra ver.";
+      });
+      document.getElementById("admTrocarSenha").addEventListener("click", () => {
+        localStorage.removeItem(CHAVE_SENHA); sairAdmin(); fechar();
+        setTimeout(abrir, 380);
+      });
+      document.getElementById("admFesta").addEventListener("click", () => {
+        const b = document.getElementById("festaBtn"); if (b) b.click();
+      });
+      document.getElementById("admSair").addEventListener("click", () => { sairAdmin(); fechar(); });
+    }
+  }
+  addEventListener("keydown", (e) => {
+    const alvo = document.activeElement;
+    if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA" || alvo.isContentEditable)) return;
+    if (e.key === "Escape" && painel) { fechar(); return; }
+    if (e.key.length !== 1) return;
+    sequencia = (sequencia + e.key.toLowerCase()).slice(-11);
+    if (sequencia === "dovaleadmin") { sequencia = ""; abrir(); }
+  });
+  // celular: 5 toques no rodape abrem o painel
+  let toques = 0, ultimoToque = 0;
+  const rodape = document.querySelector("footer");
+  if (rodape) rodape.addEventListener("click", () => {
+    const agora = Date.now();
+    toques = (agora - ultimoToque < 900) ? toques + 1 : 1;
+    ultimoToque = agora;
+    if (toques >= 5) { toques = 0; abrir(); }
+  });
 })();
