@@ -9,13 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="matrix" aria-hidden="true"></canvas>
 <div class="wheel-wrap" id="wheelWrap" aria-hidden="true"></div>
 <div class="lights" id="lights" aria-hidden="true"></div>
+<div class="fundo-vivo" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <button class="to-top" id="toTop" type="button" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
 
@@ -77,8 +78,7 @@
         <li><strong>16</strong><span>GB de RAM</span></li>
         <li><strong>4</strong><span>núcleos</span></li>
         <li><strong>1650</strong><span>GTX no PC</span></li>
-        <li><strong>100%</strong><span>roxo</span></li>
-        <li class="chip-so"><strong>Win 11 LTSC 24H2</strong><span>+ WinRust, pra ficar liso</span></li>
+        <li class="chip-so"><strong>Win 11 LTSC 24H2</strong><span>sistema + WinRust</span></li>
       </ul>
     </div>
     <div class="hero-arte" aria-hidden="false">
@@ -86,7 +86,7 @@
       <img class="hero-mahoraga" src="mahoraga-parede.png" alt="Mahoraga de braços cruzados, com a Roda do Dharma acima da cabeça" width="459" height="1200">
       <span class="adesivo adesivo-1">quem pode, pode</span>
       <span class="adesivo adesivo-2">feito de madrugada</span>
-      <span class="adesivo adesivo-3">100% roxo</span>
+      <span class="adesivo adesivo-3">roxo no sangue</span>
     </div>
     <svg class="onda onda-hero" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 55 Q 180 5 360 45 T 720 45 T 1080 45 T 1440 40 V90 H0 Z"/></svg>
   </section>
@@ -152,25 +152,25 @@
   <section class="secao secao-preta" id="projetos" aria-labelledby="titulo-projetos">
     <div class="projetos-pontos" aria-hidden="true"></div>
     <div class="secao-cabeca revelar">
-      <p class="etiqueta etiqueta-amarela">comunidade e código</p>
-      <h2 id="titulo-projetos">NO QUE EU<br><span class="titulo-amarelo">MEXO</span></h2>
+      <p class="etiqueta etiqueta-destaque">comunidade e código</p>
+      <h2 id="titulo-projetos">NO QUE EU<br><span class="titulo-destaque">MEXO</span></h2>
     </div>
     <div class="projetos-lista">
       <article class="projeto revelar">
         <span class="projeto-num" aria-hidden="true">01</span>
         <div>
           <h3>WinRust <span class="tag tag-teste">fase de teste</span></h3>
-          <p>Comunidade e ideias. Dynamic Island no topbar no radar.</p>
+          <p>Windows mais leve pra PC fraco respirar. Menos peso, mais desempenho.</p>
         </div>
-        <a class="botao botao-amarelo" href="https://github.com/Lemxy/WinRust/tree/main" target="_blank" rel="noopener">Ver repositório ↗</a>
+        <a class="botao botao-destaque" href="https://github.com/Lemxy/WinRust/tree/main" target="_blank" rel="noopener">Ver repositório ↗</a>
       </article>
       <article class="projeto revelar">
         <span class="projeto-num" aria-hidden="true">02</span>
         <div>
           <h3>RustCord <span class="tag tag-teste">fase de teste</span></h3>
-          <p>Ajuda na comunidade. Suporte em inglês pra galera.</p>
+          <p>Discord mais leve em Rust, pra PC fraco não engasgar.</p>
         </div>
-        <a class="botao botao-amarelo" href="https://github.com/VRonGitHub/RustCord" target="_blank" rel="noopener">Ver repositório ↗</a>
+        <a class="botao botao-destaque" href="https://github.com/VRonGitHub/RustCord" target="_blank" rel="noopener">Ver repositório ↗</a>
       </article>
       <article class="projeto revelar">
         <span class="projeto-num" aria-hidden="true">03</span>
@@ -178,7 +178,7 @@
           <h3>Mahoraga <span class="tag tag-online">online</span></h3>
           <p>Meu agente pessoal. O melhor adaptador de poderes.</p>
         </div>
-        <a class="botao botao-amarelo" href="#mahoraga">Conhecer ↓</a>
+        <a class="botao botao-destaque" href="#mahoraga">Conhecer ↓</a>
       </article>
       <article class="projeto revelar">
         <span class="projeto-num" aria-hidden="true">04</span>
@@ -186,21 +186,14 @@
           <h3>Código <span class="tag tag-sempre">sempre</span></h3>
           <p>VS Code e Visual Studio. C++, .NET e o que aparecer.</p>
         </div>
-        <a class="botao botao-amarelo" href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="botao botao-destaque" href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
       </article>
     </div>
   </section>
 
   <!-- ============ MAHORAGA ============ -->
   <section class="secao secao-roxa" id="mahoraga" aria-labelledby="titulo-mahoraga">
-    <svg class="roda roda-mahoraga" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" stroke-width="7">
-        <circle cx="100" cy="100" r="34"/>
-        <circle cx="100" cy="100" r="86" stroke-width="5" stroke-dasharray="4 14"/>
-        <path d="M100 8v40M100 152v40M8 100h40M152 100h40M35 35l28 28M137 137l28 28M165 35l-28 28M63 137l-28 28"/>
-      </g>
-      <circle cx="100" cy="100" r="13" fill="currentColor"/>
-    </svg>
+    <div class="rodinha-flutua" data-roda style="top:6%;left:8%;width:64px;height:64px;animation-delay:0.0s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:4%;left:38%;width:44px;height:44px;animation-delay:-1.7s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:10%;left:68%;width:78px;height:78px;animation-delay:-3.4s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:3%;left:88%;width:52px;height:52px;animation-delay:-5.1s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:34%;left:93%;width:60px;height:60px;animation-delay:-6.8s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:58%;left:5%;width:48px;height:48px;animation-delay:-8.5s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:72%;left:90%;width:70px;height:70px;animation-delay:-10.2s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:88%;left:55%;width:42px;height:42px;animation-delay:-11.9s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:90%;left:18%;width:58px;height:58px;animation-delay:-13.6s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:46%;left:96%;width:38px;height:38px;animation-delay:-15.3s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:26%;left:52%;width:36px;height:36px;animation-delay:-17.0s" aria-hidden="true"></div><div class="rodinha-flutua" data-roda style="top:66%;left:30%;width:34px;height:34px;animation-delay:-18.7s" aria-hidden="true"></div>
     <div class="mahoraga-grade">
       <figure class="mahoraga-foto revelar">
         <img src="mahoraga.jpg" alt="Arte do Mahoraga em estilo mangá detalhado" width="640" height="640" loading="lazy">
@@ -218,7 +211,7 @@
           <p class="adaptar-dica">Psst... descubra o easter egg escondido neste site para adicionar +3 adaptações de uma vez.</p>
         </div>
         <ul class="mahoraga-tags" aria-label="Características do Mahoraga">
-          <li>agente pessoal</li><li>roda girando</li><li>100% roxo</li><li>feito com o DoVale</li>
+          <li>agente pessoal</li><li>roda girando</li><li>roxo no sangue</li><li>feito com o DoVale</li>
         </ul>
       </div>
     </div>
@@ -248,7 +241,7 @@
         <img src="wallpaper.jpg" alt="Wallpaper com Megumi na frente e Mahoraga atrás, cidade cyberpunk roxa" width="800" height="452" loading="lazy">
         <figcaption><strong>Wallpaper Megumi + Mahoraga</strong><span>“ficou perfeito”</span></figcaption>
       </figure>
-      <figure class="arte revelar">
+      <figure class="arte arte-figurinha revelar">
         <img src="figurinha.jpg" alt="Figurinha do Mahoraga com carta reverso do Uno escrito Funciona não" width="512" height="512" loading="lazy">
         <figcaption><strong>Figurinha “Funciona não”</strong><span>homenagem ao Luizão</span></figcaption>
       </figure>
@@ -264,8 +257,8 @@
     <div class="canal-banner revelar" aria-hidden="true"><span>F O C U S .</span></div>
     <div class="canal-grade">
       <div class="canal-info revelar">
-        <p class="etiqueta etiqueta-amarela">youtube</p>
-        <h2 id="titulo-canal">CANAL DO<br><span class="titulo-amarelo">DOVALE</span></h2>
+        <p class="etiqueta etiqueta-destaque">youtube</p>
+        <h2 id="titulo-canal">CANAL DO<br><span class="titulo-destaque">DOVALE</span></h2>
         <p class="canal-handle">@dovalexyz · “A dreamer.”</p>
         <ul class="canal-numeros" aria-label="Números do canal">
           <li><strong>4</strong><span>inscritos</span></li>
@@ -286,10 +279,10 @@
           </div>
           <h3 id="canalLatestTitle">Steam Tools no Windows 10/11 (Passo a Passo) - 2026</h3>
           <p id="canalLatestMeta">622 visualizações · 8:08 de duração</p>
-          <a class="botao botao-amarelo" id="canalLatestLink" href="https://www.youtube.com/watch?v=jIetwqa9wDc" target="_blank" rel="noopener">Ver no YouTube ↗</a>
+          <a class="botao botao-destaque" id="canalLatestLink" href="https://www.youtube.com/watch?v=jIetwqa9wDc" target="_blank" rel="noopener">Ver no YouTube ↗</a>
         </article>
         <div class="canal-extra" id="canalExtra"></div>
-        <article class="video-card video-breve">
+        <article class="video-card video-breve" id="videoBreve">
           <img src="thumb-video.jpg" alt="Thumbnail do vídeo em edição: Fiz um site com IA de madrugada" width="1280" height="720" loading="lazy">
           <p class="tag tag-video">em edição</p>
           <h3>Fiz um site com IA de madrugada</h3>
@@ -303,8 +296,8 @@
   <!-- ============ SOM / PLAYER ============ -->
   <section class="secao secao-preta" id="som" aria-labelledby="titulo-som">
     <div class="secao-cabeca revelar">
-      <p class="etiqueta etiqueta-amarela">player do hub</p>
-      <h2 id="titulo-som">SOM<br><span class="titulo-amarelo">GERADO AQUI</span></h2>
+      <p class="etiqueta etiqueta-destaque">player do hub</p>
+      <h2 id="titulo-som">SOM<br><span class="titulo-destaque">GERADO AQUI</span></h2>
       <p class="secao-lead-claro">Cinco estilos tocando direto do navegador, sem arquivo de música. Escolhe a faixa e aperta o play.</p>
     </div>
     <div class="player revelar">
@@ -317,7 +310,7 @@
       </div>
       <p class="player-desc" id="trackDesc">Hard techno com pegada de rock: arranjo longo, guitarra distorcida, viradas e pancada sem dó.</p>
       <div class="player-controles">
-        <button class="botao botao-amarelo" id="playBtn" type="button">▶ Tocar o hard techno</button>
+        <button class="botao botao-destaque" id="playBtn" type="button">▶ Tocar o hard techno</button>
         <div class="eq" id="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       </div>
       <canvas id="viz" class="viz" aria-hidden="true"></canvas>
@@ -341,7 +334,7 @@
         <button class="jogo-roda" id="jogoRoda" type="button" aria-label="Roda do Dharma"></button>
         <div class="jogo-overlay" id="jogoOverlay">
           <p id="jogoMsg">Pronto pra adaptar na velocidade da luz?</p>
-          <button class="botao botao-amarelo" id="jogoStart" type="button">▶ Começar</button>
+          <button class="botao botao-destaque" id="jogoStart" type="button">▶ Começar</button>
         </div>
       </div>
     </div>
@@ -406,7 +399,7 @@
 
 
   <section class="ano-novo-banner" id="anoNovoBanner" aria-label="Contagem para a virada do ano">
-    <p class="etiqueta etiqueta-amarela">modo ano novo</p>
+    <p class="etiqueta etiqueta-destaque">modo ano novo</p>
     <h2>VIRADA EM</h2>
     <div class="contagem" role="timer" aria-label="Contagem para o Ano Novo">
       <span><strong id="anD">--</strong><small>dias</small></span>
@@ -424,19 +417,18 @@
       <h2 id="titulo-links">LINKS<br><span class="titulo-contorno">RÁPIDOS</span></h2>
     </div>
     <nav class="links-grade revelar" aria-label="Links rápidos">
-      <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
-      <a href="https://discord.com/app" target="_blank" rel="noopener">Discord ↗</a>
-      <a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://web.whatsapp.com" target="_blank" rel="noopener">WhatsApp ↗</a>
-      <a href="https://www.twitch.tv" target="_blank" rel="noopener">Twitch ↗</a>
-      <a href="https://store.steampowered.com" target="_blank" rel="noopener">Steam ↗</a>
+      <a class="link-youtube" href="https://www.youtube.com/@dovalexyz" target="_blank" rel="noopener">YouTube ↗</a>
+      <a class="link-discord link-breve" href="#" data-nome="Discord" aria-disabled="true">Discord ↗</a>
+      <a class="link-github link-breve" href="#" data-nome="GitHub" aria-disabled="true">GitHub ↗</a>
+      <a class="link-whatsapp link-breve" href="#" data-nome="WhatsApp" aria-disabled="true">WhatsApp ↗</a>
+      <a class="link-twitch link-breve" href="#" data-nome="Twitch" aria-disabled="true">Twitch ↗</a>
+      <a class="link-steam link-breve" href="#" data-nome="Steam" aria-disabled="true">Steam ↗</a>
     </nav>
   </section>
 
 </main>
 
 <footer class="rodape">
-  <img class="rodape-bonequinho" src="bonequinho-musculo.png" alt="" width="460" height="643" loading="lazy" aria-hidden="true">
   <p class="rodape-frase">QUEM PODE,<br><span>PODE.</span></p>
   <p class="rodape-sub">Those who can, can.</p>
   <button class="botao botao-claro" id="btnAdaptarRodape" type="button">Adaptar</button>
@@ -445,6 +437,6 @@
 
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=40"></script>
+<script src="script.js?v=53"></script>
 </body>
 </html>

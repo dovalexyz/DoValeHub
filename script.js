@@ -22,17 +22,26 @@
 
   // ---------- revelar ao rolar ----------
   var revelaveis = document.querySelectorAll(".revelar");
+  // atraso escalonado entre irmãos pra entrada vir em cascata
+  var contagemPai = new Map();
+  revelaveis.forEach(function (el) {
+    var pai = el.parentElement;
+    var n = contagemPai.get(pai) || 0;
+    contagemPai.set(pai, n + 1);
+    el.style.setProperty("--atraso", Math.min(n, 6) * 0.09 + "s");
+  });
   if (reduzMovimento || !("IntersectionObserver" in window)) {
-    revelaveis.forEach(function (el) { el.classList.add("visivel"); });
+    revelaveis.forEach(function (el) { el.classList.add("visivel", "pronta"); });
   } else {
     var observador = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (entrada) {
         if (entrada.isIntersecting) {
           entrada.target.classList.add("visivel");
           observador.unobserve(entrada.target);
+          setTimeout(function () { entrada.target.classList.add("pronta"); }, 1700);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px 10% 0px" });
     revelaveis.forEach(function (el) { observador.observe(el); });
   }
 
@@ -67,7 +76,17 @@
     };
     Object.keys(valores).forEach(function (u) {
       var el = caixa.querySelector('[data-u="' + u + '"]');
-      if (el) el.textContent = u === "dias" ? String(valores[u]) : String(valores[u]).padStart(2, "0");
+      if (!el) return;
+      var novo = u === "dias" ? String(valores[u]) : String(valores[u]).padStart(2, "0");
+      if (el.textContent !== novo) {
+        el.textContent = novo;
+        var caixaSpan = el.closest("span");
+        if (caixaSpan && u === "seg") {
+          caixaSpan.classList.remove("tick");
+          void caixaSpan.offsetWidth;
+          caixaSpan.classList.add("tick");
+        }
+      }
     });
   }
   function proximoDia24() {
@@ -101,11 +120,11 @@
   if (ano) ano.textContent = new Date().getFullYear();
 })();
 
-// Botão de tema: roxo, azul, verde, rosa, laranja
-const temas = ["", "theme-azul", "theme-verde", "theme-rosa", "theme-laranja"];
+// Botão de tema: roxo, azul, verde, laser pink, laranja
+const temas = ["", "theme-azul", "theme-verde", "theme-laser", "theme-laranja"];
 let ti = 0;
 document.getElementById("themeBtn").addEventListener("click", () => {
-  document.body.classList.remove(...temas.filter(Boolean));
+  document.body.classList.remove(...temas.filter(Boolean),"theme-natal","theme-ano-novo");
   ti = (ti + 1) % temas.length;
   if (temas[ti]) document.body.classList.add(temas[ti]);
 });
@@ -334,7 +353,7 @@ playBtn.addEventListener("click", function () {
 
 // Tema natalino: botão da arvorezinha liga e desliga
 const lightsEl = document.getElementById("lights");
-const coresLuz = ["#ef4444", "#22c55e", "#fbbf24", "#38bdf8", "#f472b6"];
+const coresLuz = ["#ef4444", "#22c55e", "#ef4444", "#ff4dd6", "#f000bb"];
 for (let i = 0; i < 42; i++) {
   const luz = document.createElement("i");
   const cor = coresLuz[i % coresLuz.length];
@@ -367,7 +386,7 @@ function desenharNeve() {
   requestAnimationFrame(desenharNeve);
 }
 document.getElementById("natalBtn").addEventListener("click", () => {
-  document.body.classList.remove("theme-ano-novo");
+  document.body.classList.remove("theme-ano-novo","theme-azul","theme-verde","theme-laser","theme-laranja");
   const ligado = document.body.classList.toggle("theme-natal");
   nevando = ligado;
   if (ligado) { montarNeve(); desenharNeve(); }
@@ -407,12 +426,59 @@ addEventListener("resize", () => { if (nevando) montarNeve(); });
   wrap.innerHTML = rodaSVG;
   const jjk = document.getElementById("jjkWheel");
   if (jjk) jjk.innerHTML = rodaSVG;
+  // mesmo estilo detalhado nas rodinhas flutuantes e na roda grande
+  document.querySelectorAll("[data-roda]").forEach((el) => { el.innerHTML = rodaSVG; });
 })();
 const wheelWrap = document.getElementById("wheelWrap");
+// Roda permanente: ao ativar, gira RÁPIDO no começo, desacelera e
+// fica girando bem devagar pra sempre no fundo (até atualizar a
+// página). Quem some depois de um tempo é só Matrix + Mahoraga.
+let rodaGiro = null, rodaImpulso = null, rodaAnim = null;
+let rodaAngulo = 0, rodaVisivel = false;
+function anguloAtualDaRoda(svg, anim) {
+  // congela o ângulo atual antes de cancelar, pra não dar salto
+  try {
+    if (anim && anim.commitStyles) anim.commitStyles();
+    const m = /rotate\((-?[\d.]+)deg\)/.exec(svg.style.transform || "");
+    if (m) rodaAngulo = parseFloat(m[1]) % 360;
+  } catch (e) {}
+}
+function giroLentoPermanente(svg) {
+  if (rodaGiro) return;
+  const inicio = rodaAngulo;
+  rodaGiro = svg.animate(
+    [{ transform: `rotate(${inicio}deg)` }, { transform: `rotate(${inicio + 360}deg)` }],
+    { duration: 70000, iterations: Infinity, easing: "linear" });
+}
 function girarRoda() {
-  wheelWrap.classList.remove("on", "burst");
-  requestAnimationFrame(() => requestAnimationFrame(() => wheelWrap.classList.add("on", "burst")));
-  setTimeout(() => wheelWrap.classList.remove("burst"), 2700);
+  const svg = wheelWrap.querySelector("svg");
+  wheelWrap.classList.add("on", "burst");
+  if (!rodaVisivel) {
+    rodaVisivel = true;
+    // entrada: fade + escala (WAAPI, não depende de transição CSS)
+    if (rodaAnim) rodaAnim.cancel();
+    rodaAnim = wheelWrap.animate([
+      { opacity: 0, transform: "translate(-50%,-50%) scale(.68) rotate(-24deg)" },
+      { opacity: .5, transform: "translate(-50%,-50%) scale(1.04) rotate(4deg)", offset: .7 },
+      { opacity: .42, transform: "translate(-50%,-50%) scale(1) rotate(0deg)" }
+    ], { duration: 1500, easing: "cubic-bezier(.16,.84,.3,1)", fill: "forwards" });
+    rodaAnim.onfinish = () => { if (rodaAnim) { rodaAnim.cancel(); rodaAnim = null; } };
+  }
+  if (!svg) return;
+  // impulso: rápido no começo, desacelerando até o giro lento eterno.
+  // Reativar repete o impulso sem duplicar a Roda (é sempre a mesma).
+  if (rodaImpulso) { anguloAtualDaRoda(svg, rodaImpulso); rodaImpulso.cancel(); rodaImpulso = null; }
+  if (rodaGiro) { anguloAtualDaRoda(svg, rodaGiro); rodaGiro.cancel(); rodaGiro = null; }
+  const inicio = rodaAngulo, alvo = inicio + 1080; // três voltas
+  rodaImpulso = svg.animate(
+    [{ transform: `rotate(${inicio}deg)` }, { transform: `rotate(${alvo}deg)` }],
+    { duration: 3600, easing: "cubic-bezier(.08,.82,.18,1)", fill: "forwards" });
+  rodaAngulo = alvo % 360;
+  rodaImpulso.onfinish = () => {
+    rodaImpulso = null;
+    wheelWrap.classList.remove("burst"); // assenta na opacidade de fundo
+    giroLentoPermanente(svg);
+  };
 }
 document.getElementById("adaptBtn").addEventListener("click", girarRoda);
 
@@ -423,35 +489,49 @@ let matrixOn = false, drops = [];
 const glyphs = "アイウエオカキクケコサシスセソ0123456789MAHORAGA";
 function matrixLoop() {
   if (!matrixOn) return;
-  mCtx.fillStyle = document.body.classList.contains("theme-natal") ? "rgba(4,26,14,.16)" : "rgba(10,4,24,.16)";
+  mCtx.globalCompositeOperation = "destination-out";
+  mCtx.fillStyle = "rgba(0,0,0,.14)";
   mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+  mCtx.globalCompositeOperation = "source-over";
   mCtx.font = "17px monospace";
   drops.forEach((y, i) => {
     const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
     mCtx.fillStyle = document.body.classList.contains("theme-natal")
-      ? ["#ff3b30", "#00e676", "#ffd60a", "#ffffff"][Math.floor(Math.random() * 4)]
-      : (Math.random() > .94 ? "#f5d0fe" : "#a855f7");
+      ? ["#ff3b30", "#00e676", "#ef4444", "#ffffff"][Math.floor(Math.random() * 4)]
+      : (Math.random() > .9 ? "#ff7ae2" : (Math.random() > .5 ? "#b366ff" : "#9d4dff"));
     mCtx.fillText(ch, i * 19, y);
     drops[i] = y > matrixCanvas.height && Math.random() > .976 ? 0 : y + 19;
   });
   setTimeout(() => requestAnimationFrame(matrixLoop), 50);
 }
+let matrixAnim = null, matrixTimer = null;
 function setMatrix(on) {
-  if (!on && matrixOn) {
-    // Saída suave: a chuva dissolve em fade out antes de parar
-    document.body.classList.remove("matrix-on", "matrix-fading");
-    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("matrix-fading")));
-    setTimeout(() => { matrixOn = false; document.body.classList.remove("matrix-fading"); }, 2300);
-    return;
-  }
-  matrixOn = on;
-  document.body.classList.remove("matrix-fading", "matrix-on");
-  if (on) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("matrix-on")));
+  clearTimeout(matrixTimer);
+  if (matrixAnim) { matrixAnim.cancel(); matrixAnim = null; }
   if (on) {
+    matrixOn = true;
+    document.body.classList.add("matrix-on");
+    document.body.classList.remove("matrix-fading");
     matrixCanvas.width = innerWidth; matrixCanvas.height = innerHeight;
     drops = Array.from({ length: Math.floor(innerWidth / 19) }, () => Math.random() * innerHeight);
-    mCtx.fillStyle = "#0a0418"; mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+    mCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
     matrixLoop();
+    // entrada animada: a chuva surge em fade, não aparece seca
+    matrixAnim = matrixCanvas.animate(
+      [{ opacity: 0 }, { opacity: .55 }],
+      { duration: 1100, easing: "ease-out", fill: "forwards" });
+  } else if (matrixOn) {
+    document.body.classList.remove("matrix-on");
+    document.body.classList.add("matrix-fading");
+    // saída animada: dissolve devagar antes de parar a chuva
+    matrixAnim = matrixCanvas.animate(
+      [{ opacity: .55 }, { opacity: 0 }],
+      { duration: 1900, easing: "ease-in", fill: "forwards" });
+    matrixTimer = setTimeout(() => {
+      matrixOn = false;
+      document.body.classList.remove("matrix-fading");
+      mCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+    }, 1950);
   }
 }
 
@@ -506,7 +586,7 @@ function desenharFogos() {
   else { fireRunning = false; fCtx.clearRect(0, 0, fireCanvas.width, fireCanvas.height); }
 }
 document.getElementById("fireBtn").addEventListener("click", () => {
-  const cores = ["#a855f7", "#e879f9", "#7c3aed", "#f472b6", "#38bdf8", "#facc15"];
+  const cores = ["#9d4dff", "#ff4dd6", "#7322ff", "#f000bb", "#ff4dd6", "#ff00c8"];
   const esquerda = [0.10, 0.20, 0.30];
   const direita = [0.70, 0.80, 0.90];
   // Onda 1: seis no topo da tela | Onda 2: seis no meio | Onda 3: seis embaixo
@@ -533,27 +613,46 @@ addEventListener("pointermove", (e) => {
   setTimeout(() => t.remove(), 720);
 });
 
-// Easter egg: digitar "mahoraga" faz a roda girar e o Matrix cair
-let typed = "";
+// Easter egg: digitar "mahoraga" (ou 5 toques na logo no celular)
+// chama Matrix + Roda girando + Mahoraga encostado, tudo animado.
+let typed = "", eggAtivo = false, eggTimers = [];
+function ativarEasterEgg() {
+  if (eggAtivo) return;
+  eggAtivo = true;
+  contarAdaptacao(3); // easter egg vale +3
+  girarRoda(); // Roda fica permanente; Matrix/Mahoraga saem no timer
+  if (typeof somDaRoda === "function") somDaRoda(); // mesmo som do botão Adaptar
+  setMatrix(true);
+  mostrarMahoragaParede(9500);
+  document.getElementById("adaptMsg").textContent = "Fenômeno compreendido. Adaptação completa.";
+  eggTimers.push(setTimeout(() => setMatrix(false), 9000));
+  eggTimers.push(setTimeout(() => { eggAtivo = false; }, 11500));
+}
 addEventListener("keydown", (e) => {
+  if (e.key.length !== 1) return;
   typed = (typed + e.key.toLowerCase()).slice(-8);
-  if (typed === "mahoraga") {
-    contarAdaptacao(3); // easter egg vale +3
-    girarRoda();
-    setMatrix(true);
-    document.getElementById("adaptMsg").textContent = "Fenômeno compreendido. Adaptação completa.";
-    setTimeout(() => setMatrix(false), 9000);
-  }
+  if (typed === "mahoraga") ativarEasterEgg();
 });
 
 // Barra de progresso de rolagem + botão voltar ao topo
 const progressEl = document.getElementById("scrollProgress");
 const toTopBtn = document.getElementById("toTop");
-addEventListener("scroll", () => {
+let progressoAlvo = 0, progressoAtual = 0, progressoRaf = null;
+function animarProgresso() {
+  progressoAtual += (progressoAlvo - progressoAtual) * 0.16;
+  if (Math.abs(progressoAlvo - progressoAtual) < 0.05) progressoAtual = progressoAlvo;
+  progressEl.style.width = progressoAtual + "%";
+  progressoRaf = progressoAtual !== progressoAlvo ? requestAnimationFrame(animarProgresso) : null;
+}
+function atualizarProgresso() {
   const max = document.documentElement.scrollHeight - innerHeight;
-  progressEl.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+  progressoAlvo = max > 0 ? Math.min(100, (scrollY / max) * 100) : 0;
   toTopBtn.classList.toggle("show", scrollY > 600);
-}, { passive: true });
+  if (!progressoRaf) progressoRaf = requestAnimationFrame(animarProgresso);
+}
+addEventListener("scroll", atualizarProgresso, { passive: true });
+addEventListener("resize", atualizarProgresso);
+atualizarProgresso();
 toTopBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
 
 // Saudação conforme a hora + data completa no selo
@@ -737,30 +836,49 @@ addEventListener("pointerdown", (e) => {
 });
 
 // Mahoraga encostado na lateral (easter egg)
-(function(){
- let seq='';let showing=false;
- const style=document.createElement('style');
- style.textContent=`
- #mahoraga-parede{position:fixed;right:-40px;bottom:-14px;height:min(82vh,760px);z-index:9998;pointer-events:none;
-  filter:drop-shadow(-14px 0 26px rgba(139,92,246,.45));
-  transform:translateX(115%);opacity:0;transition:transform 1.1s cubic-bezier(.2,.9,.25,1),opacity .8s}
- #mahoraga-parede.on{transform:translateX(0);opacity:1;animation:maho-respira 3.2s ease-in-out 1.2s infinite}
- #mahoraga-parede.off{transform:translateX(30%);opacity:0;filter:blur(14px) drop-shadow(-14px 0 26px rgba(139,92,246,.6));transition:all 1.6s ease}
- @keyframes maho-respira{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(0) translateY(-3px)}}`;
- document.head.appendChild(style);
- addEventListener('keydown',e=>{
-  if(e.key.length!==1)return;
-  seq=(seq+e.key.toLowerCase()).slice(-8);
-  if(seq!=='mahoraga'||showing)return;
-  showing=true;
-  const img=document.createElement('img');
-  img.id='mahoraga-parede';img.src='mahoraga-parede.png';img.alt='';
-  document.body.appendChild(img);
-  img.style.animation='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{img.style.animation='';img.classList.add('on')}));
-  setTimeout(()=>{img.classList.remove('on');img.classList.add('off');
-    setTimeout(()=>{img.remove();showing=false},1700);},9500);
- });
-})();
+// Causa antiga do "aparece seco": a imagem era criada na hora do
+// gatilho e a transição rodava antes de ela carregar/decodificar.
+// Agora ela nasce com a página, pré-carregada, e entra/sai via WAAPI.
+const mahoragaParede = document.createElement("img");
+mahoragaParede.id = "mahoraga-parede";
+mahoragaParede.src = "mahoraga-parede.png";
+mahoragaParede.alt = "";
+mahoragaParede.setAttribute("aria-hidden", "true");
+document.body.appendChild(mahoragaParede);
+if (mahoragaParede.decode) mahoragaParede.decode().catch(() => {});
+let paredeRespira = null, paredeAnim = null, paredeTimer = null;
+function mostrarMahoragaParede(duracaoMs) {
+  clearTimeout(paredeTimer);
+  if (paredeRespira) { paredeRespira.cancel(); paredeRespira = null; }
+  if (paredeAnim) paredeAnim.cancel();
+  mahoragaParede.style.visibility = "visible";
+  // entrada: desliza da direita pra dentro, com fade e leve overshoot
+  paredeAnim = mahoragaParede.animate([
+    { transform: "translateX(115%)", opacity: 0, filter: "blur(10px) drop-shadow(-14px 0 26px rgba(122,51,255,.45))" },
+    { transform: "translateX(-2.5%)", opacity: 1, filter: "blur(0) drop-shadow(-14px 0 26px rgba(122,51,255,.45))", offset: .78 },
+    { transform: "translateX(0)", opacity: 1, filter: "blur(0) drop-shadow(-14px 0 26px rgba(122,51,255,.45))" }
+  ], { duration: 1250, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" });
+  paredeAnim.onfinish = () => {
+    // respirando/levitando de leve enquanto fica encostado
+    paredeRespira = mahoragaParede.animate([
+      { transform: "translateX(0) translateY(0)" },
+      { transform: "translateX(0) translateY(-7px)" },
+      { transform: "translateX(0) translateY(0)" }
+    ], { duration: 3400, iterations: Infinity, easing: "ease-in-out" });
+  };
+  paredeTimer = setTimeout(esconderMahoragaParede, duracaoMs || 9500);
+}
+function esconderMahoragaParede() {
+  clearTimeout(paredeTimer);
+  if (paredeRespira) { paredeRespira.cancel(); paredeRespira = null; }
+  if (paredeAnim) paredeAnim.cancel();
+  // saída: dissolve com blur deslizando de volta pra parede
+  paredeAnim = mahoragaParede.animate([
+    { transform: "translateX(0)", opacity: 1, filter: "blur(0) drop-shadow(-14px 0 26px rgba(122,51,255,.45))" },
+    { transform: "translateX(38%)", opacity: 0, filter: "blur(16px) drop-shadow(-14px 0 26px rgba(122,51,255,.6))" }
+  ], { duration: 1550, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+  paredeAnim.onfinish = () => { mahoragaParede.style.visibility = "hidden"; };
+}
 
 
 // Logo: clique não volta ao topo; 5 toques rápidos no toque chamam o easter egg
@@ -833,9 +951,9 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
       else v = 0.06 + 0.03 * Math.sin(t / 700 + i * 0.55); // repouso discreto
       const bh = Math.max(3, v * (h - 6));
       const grad = ctx.createLinearGradient(0, h, 0, h - bh);
-      grad.addColorStop(0, "#7c3aed"); grad.addColorStop(0.6, "#a855f7"); grad.addColorStop(1, "#e879f9");
+      grad.addColorStop(0, "#7322ff"); grad.addColorStop(0.6, "#9d4dff"); grad.addColorStop(1, "#ff4dd6");
       ctx.fillStyle = grad;
-      ctx.shadowColor = "rgba(168,85,247,.7)"; ctx.shadowBlur = tocando ? 10 : 3;
+      ctx.shadowColor = "rgba(157,77,255,.7)"; ctx.shadowBlur = tocando ? 10 : 3;
       const x = i * bw + bw * 0.18, largura = bw * 0.64;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, h - bh, largura, bh, 4); else ctx.rect(x, h - bh, largura, bh);
@@ -864,6 +982,13 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     const img = document.createElement("img");
     img.src = "bonequinho-musculo.png"; img.alt = ""; img.className = "bonequinho-danca";
     document.body.appendChild(img);
+    // entrada pulando pra dentro da tela (WAAPI; a dança do CSS assume depois)
+    const entradaKonami = img.animate([
+      { transform: "translateY(90px) rotate(-10deg) scale(.7)", opacity: 0 },
+      { transform: "translateY(-14px) rotate(4deg) scale(1.04)", opacity: 1, offset: .72 },
+      { transform: "translateY(0) rotate(0) scale(1)", opacity: 1 }
+    ], { duration: 750, easing: "cubic-bezier(.2,.9,.3,1.3)" });
+    entradaKonami.onfinish = () => entradaKonami.cancel();
     const msg = document.getElementById("adaptMsg");
     if (msg) msg.textContent = "Código Konami! O bonequinho entrou na festa. 🎉";
     // som de festa: arpejo subindo reaproveitando o ctx de clique
@@ -887,7 +1012,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     document.body.appendChild(canvas);
     requestAnimationFrame(() => { canvas.style.opacity = "1"; });
     const ctx = canvas.getContext("2d");
-    const cores = ["#a855f7", "#e879f9", "#7c3aed", "#facc15", "#f472b6", "#ffffff"];
+    const cores = ["#9d4dff", "#ff4dd6", "#7322ff", "#ff00c8", "#f000bb", "#ffffff"];
     const pecas = Array.from({ length: 220 }, () => ({
       x: Math.random() * innerWidth, y: -30 - Math.random() * innerHeight * 0.7,
       w: 6 + Math.random() * 7, h: 9 + Math.random() * 9,
@@ -897,7 +1022,15 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     }));
     const inicio = performance.now();
     const DUR = 6800;
-    setTimeout(() => { img.classList.add("saindo"); canvas.classList.add("saindo"); }, DUR - 900);
+    setTimeout(() => {
+      canvas.classList.add("saindo");
+      // saída animada: para a dança e dissolve descendo
+      img.style.animation = "none";
+      img.animate([
+        { transform: "translateY(0) rotate(0)", opacity: 1 },
+        { transform: "translateY(80px) rotate(-9deg) scale(.85)", opacity: 0 }
+      ], { duration: 850, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+    }, DUR - 900);
     (function cair(agora) {
       const t = agora - inicio;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -927,13 +1060,9 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   }
   if (btn) btn.addEventListener("click", () => {
     const ligar = !document.body.classList.contains("theme-ano-novo");
-    document.body.classList.remove("theme-natal");
+    document.body.classList.remove("theme-natal","theme-azul","theme-verde","theme-laser","theme-laranja");
     if (typeof nevando !== "undefined") nevando = false;
     document.body.classList.toggle("theme-ano-novo", ligar);
-    if (ligar) {
-      const banner = document.getElementById("anoNovoBanner");
-      if (banner && banner.scrollIntoView) banner.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
   });
   const el = (id) => document.getElementById(id);
   setInterval(() => {
@@ -980,7 +1109,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     var entries=doc.getElementsByTagName('entry');
     if(!entries.length)return false;
     var vids=[];
-    for(var i=0;i<entries.length&&i<5;i++){
+    for(var i=0;i<entries.length&&i<6;i++){
       var e=entries[i];
       var id=txt(e,'yt:videoId')||txt(e,'videoId');
       if(!id){var l=e.getElementsByTagName('link')[0];var m=l&&/v=([\w-]{11})/.exec(l.getAttribute('href')||'');id=m?m[1]:'';}
@@ -999,6 +1128,8 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     if(tit)tit.textContent=v.title;
     if(meta)meta.textContent=[fmtViews(v.views),fmtDate(v.published)].filter(Boolean).join(' · ');
     if(link)link.href='https://www.youtube.com/watch?v='+v.id;
+    var breve=document.getElementById('videoBreve');
+    if(breve&&(vids.length>=6||vids.some(function(x){return /madrugada|hub/i.test(x.title);})))breve.style.display='none';
     var extra=document.getElementById('canalExtra');
     if(extra&&vids.length>1){
       extra.innerHTML=vids.slice(1).map(function(x){
@@ -1031,14 +1162,14 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
   const elRecorde = document.getElementById("jogoRecorde");
   if (!arena || !roda) return;
   // desenha a rodinha em SVG (8 raios com bolinhas, igual a Roda do Dharma)
-  let svg = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="15" fill="none" stroke="#e879f9" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#facc15"/>';
+  let svg = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="15" fill="none" stroke="#ff4dd6" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#ff00c8"/>';
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4;
     const x1 = 50 + Math.cos(a) * 15, y1 = 50 + Math.sin(a) * 15;
     const x2 = 50 + Math.cos(a) * 38, y2 = 50 + Math.sin(a) * 38;
     const bx = 50 + Math.cos(a) * 44, by = 50 + Math.sin(a) * 44;
-    svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#a855f7" stroke-width="6" stroke-linecap="round"/>' +
-           '<circle cx="' + bx + '" cy="' + by + '" r="6" fill="#e879f9"/>';
+    svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#9d4dff" stroke-width="6" stroke-linecap="round"/>' +
+           '<circle cx="' + bx + '" cy="' + by + '" r="6" fill="#ff4dd6"/>';
   }
   roda.innerHTML = svg + "</svg>";
   let recorde = 0;
@@ -1226,7 +1357,7 @@ try {
     document.body.appendChild(canvas);
     const _cv = canvas; requestAnimationFrame(() => { if (_cv.isConnected) _cv.classList.add("ativo"); });
     const ctx = canvas.getContext("2d");
-    const cores = ["#e879f9", "#a855f7", "#22d3ee", "#f472b6", "#facc15", "#4ade80"];
+    const cores = ["#ff4dd6", "#9d4dff", "#f000bb", "#f000bb", "#ff00c8", "#4ade80"];
     function desenhar(t) {
       if (!ligado) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1248,14 +1379,14 @@ try {
           ctx.globalAlpha = 0.9; ctx.lineWidth = 1.2; ctx.strokeStyle = "#ffffff";
           ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(x2, y2); ctx.stroke();
         }
-        ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.shadowColor = "#e879f9"; ctx.shadowBlur = 10;
+        ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.shadowColor = "#ff4dd6"; ctx.shadowBlur = 10;
         ctx.beginPath(); ctx.arc(o.x, o.y, 5, 0, Math.PI * 2); ctx.fill();
       });
       // feixes de luz de palco varrendo
       for (let i = 0; i < 4; i++) {
         const cx = canvas.width * (0.15 + i * 0.23) + Math.sin(t / 800 + i * 2) * canvas.width * 0.16;
         const grad = ctx.createLinearGradient(cx, 0, cx, canvas.height);
-        grad.addColorStop(0, "rgba(217,70,239,.20)"); grad.addColorStop(1, "rgba(217,70,239,0)");
+        grad.addColorStop(0, "rgba(255,0,200,.20)"); grad.addColorStop(1, "rgba(255,0,200,0)");
         ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.moveTo(cx - 14, 0); ctx.lineTo(cx + 14, 0);
@@ -1274,7 +1405,7 @@ try {
     document.body.appendChild(c);
     requestAnimationFrame(() => { c.style.opacity = "1"; });
     const ctx = c.getContext("2d");
-    const cores = ["#a855f7", "#e879f9", "#22d3ee", "#facc15", "#f472b6", "#4ade80", "#ffffff"];
+    const cores = ["#9d4dff", "#ff4dd6", "#f000bb", "#ff00c8", "#f000bb", "#4ade80", "#ffffff"];
     const pecas = Array.from({ length: 85 }, () => ({
       x: Math.random() * innerWidth, y: Math.random() * innerHeight,
       w: 6 + Math.random() * 7, h: 9 + Math.random() * 9,
@@ -1627,4 +1758,146 @@ try {
       movendo: document.body.classList.contains("movendo"),
     }),
   };
+})();
+
+// ===== Hover animado de verdade (WAAPI) =====
+// A transição CSS do hover era cortada no PC do Pedro (reduced-motion),
+// então o card subia seco. Aqui quem anima é o WAAPI, igual ao easter
+// egg: sobe deslizando com easing e volta deslizando ao sair o mouse.
+// Usa translate/scale individuais, somando à inclinação torta de base.
+(function hoverAnimado() {
+  const SEL_GRANDE = ".peca,.projeto,.arte,.mural-card,.video-card,.canal-mini," +
+    ".contas li,.links-grade a,.hero-numeros li,.canal-numeros li,.contagem span," +
+    ".mahoraga-tags li,.historia-lista li,.upgrades li,.adaptar-caixa,.player," +
+    ".jogo-box,.mahoraga-foto,.jjk";
+  const SEL_PEQUENO = ".track-btn,.acao-btn,.menu a,.marca,.botao";
+  const anims = new WeakMap();
+  const mouseDeVerdade = () => matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  function levantar(el, grande) {
+    const atual = getComputedStyle(el);
+    const deTranslate = atual.translate && atual.translate !== "none" ? atual.translate : "0px 0px";
+    const deScale = atual.scale && atual.scale !== "none" ? atual.scale : "1";
+    const anterior = anims.get(el);
+    if (anterior) anterior.cancel();
+    const anim = el.animate([
+      { translate: deTranslate, scale: deScale },
+      { translate: grande ? "0px -9px" : "0px -4px", scale: grande ? "1.022" : "1.05" }
+    ], { duration: 340, easing: "cubic-bezier(.2,.9,.3,1.45)", fill: "forwards" });
+    anims.set(el, anim);
+  }
+  function baixar(el) {
+    const atual = getComputedStyle(el);
+    const deTranslate = atual.translate && atual.translate !== "none" ? atual.translate : "0px 0px";
+    const deScale = atual.scale && atual.scale !== "none" ? atual.scale : "1";
+    const anterior = anims.get(el);
+    if (anterior) anterior.cancel();
+    const anim = el.animate([
+      { translate: deTranslate, scale: deScale },
+      { translate: "0px 0px", scale: "1" }
+    ], { duration: 320, easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" });
+    anims.set(el, anim);
+    anim.onfinish = () => { if (anims.get(el) === anim) { anim.cancel(); anims.delete(el); } };
+  }
+  function alvo(e) {
+    if (!e.target.closest) return null;
+    const grande = e.target.closest(SEL_GRANDE);
+    if (grande) return { el: grande, grande: true };
+    const pequeno = e.target.closest(SEL_PEQUENO);
+    if (pequeno) return { el: pequeno, grande: false };
+    return null;
+  }
+  document.addEventListener("mouseover", (e) => {
+    if (!mouseDeVerdade()) return;
+    const a = alvo(e);
+    if (!a || a.el.contains(e.relatedTarget)) return;
+    levantar(a.el, a.grande);
+  });
+  document.addEventListener("mouseout", (e) => {
+    if (!mouseDeVerdade()) return;
+    const a = alvo(e);
+    if (!a || a.el.contains(e.relatedTarget)) return;
+    baixar(a.el);
+  });
+  document.addEventListener("focusin", (e) => {
+    const a = alvo(e);
+    if (a) levantar(a.el, a.grande);
+  });
+  document.addEventListener("focusout", (e) => {
+    const a = alvo(e);
+    if (a && !a.el.contains(e.relatedTarget)) baixar(a.el);
+  });
+})();
+
+// Links rápidos ainda não configurados: aviso no canto inferior esquerdo
+(function(){
+  var toast=null,timer=null;
+  document.querySelectorAll('.links-grade a.link-breve').forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      if(!toast){toast=document.createElement('div');toast.className='aviso-breve';toast.setAttribute('role','status');document.body.appendChild(toast);}
+      toast.textContent=(a.dataset.nome||'Esse link')+' ainda não tá disponível. Em breve.';
+      toast.classList.add('mostrar');
+      clearTimeout(timer);
+      timer=setTimeout(function(){toast.classList.remove('mostrar');},3200);
+    });
+  });
+})();
+
+// Mural: 3 linhas de recados; botão mostra +2 linhas por clique
+(function(){
+  var grid=document.getElementById('muralGrid');
+  if(!grid)return;
+  var linhas=3;
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='botao botao-destaque mural-mais';btn.textContent='Mostrar mais recados ↓';
+  grid.after(btn);
+  function colunas(){
+    var c=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+    return Math.max(1,c||1);
+  }
+  function aplicar(){
+    var cards=Array.prototype.slice.call(grid.children);
+    var limite=linhas*colunas();
+    cards.forEach(function(card,i){card.style.display=i<limite?'':'none';});
+    btn.style.display=cards.length>limite?'':'none';
+  }
+  btn.addEventListener('click',function(){linhas+=2;aplicar();});
+  new MutationObserver(aplicar).observe(grid,{childList:true});
+  addEventListener('resize',aplicar);
+  aplicar();
+})();
+
+// Navegação animada: clicar numa categoria desliza até ela com easing
+(function(){
+  var anim=null;
+  function deslizar(destino){
+    var inicio=scrollY, dist=destino-inicio;
+    if(Math.abs(dist)<4)return;
+    var dur=Math.min(1400,Math.max(550,Math.abs(dist)*0.45));
+    var t0=performance.now();
+    cancelAnimationFrame(anim);
+    function passo(t){
+      var p=Math.min(1,(t-t0)/dur);
+      var e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      scrollTo(0,inicio+dist*e);
+      if(p<1)anim=requestAnimationFrame(passo);
+    }
+    anim=requestAnimationFrame(passo);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(document.body.classList.contains('editando')||document.body.classList.contains('movendo'))return;
+      var id=a.getAttribute('href');
+      if(id.length<2)return;
+      var alvo=document.querySelector(id);
+      if(!alvo)return;
+      e.preventDefault();
+      var topo=alvo.getBoundingClientRect().top+scrollY-84;
+      deslizar(Math.max(0,topo));
+      history.replaceState(null,'',id);
+    });
+  });
+  var topoBtn=document.getElementById('toTop');
+  if(topoBtn)topoBtn.addEventListener('click',function(){deslizar(0);});
 })();
