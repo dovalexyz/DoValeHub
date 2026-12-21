@@ -1000,3 +1000,17 @@ html{scroll-behavior:smooth!important}
   .relogio-data{display:none}
   .relogio-hora{font-size:.86rem}
 }
+
+/* Ajustes 2026-12-20 (15): link Início na nav da header.
+   Em larguras médias a nav aperta o espaçamento pra caber junto
+   do bloco data+hora, sem sumir com nenhum item. */
+@media (max-width:1320px){
+  .menu{gap:1.05rem;font-size:.95rem}
+  .menu .menu-cta{padding:.5rem .85rem}
+}
+@media (max-width:1120px){
+  .menu{gap:.7rem;font-size:.88rem}
+  .menu a{padding:.35rem .1rem}
+  .relogio{margin-right:.5rem}
+  .acoes{gap:.35rem}
+}
