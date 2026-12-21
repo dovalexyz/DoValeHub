@@ -1014,3 +1014,12 @@ html{scroll-behavior:smooth!important}
   .relogio{margin-right:.5rem}
   .acoes{gap:.35rem}
 }
+
+/* Ajustes 2026-12-20 (16): links da nav um pouquinho mais pra baixo
+   (pedido do Pedro, ajuste fino). Só os links de navegação — o botão
+   Inscrever-se (.menu-cta), a logo, o relógio e os temas não mexem.
+   top relativo não altera a altura da header e soma com o hover
+   (translate/transform), que continua levantando o link. */
+@media (min-width:821px){
+  .menu a:not(.menu-cta){position:relative;top:4px}
+}
