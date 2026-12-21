@@ -109,11 +109,18 @@
 })();
 
 
-// Relógio ao vivo no topo + ano no rodapé
+// Relógio + data ao vivo no topo, no fuso e idioma do visitante
+// (sem timeZone fixo: quem tá no Brasil vê o Brasil, quem tá fora vê o seu)
 (function relogio() {
   var el = document.getElementById("clock");
+  var elData = document.getElementById("clockDate");
+  var locale = navigator.language || "pt-BR";
+  var fmtHora = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  var fmtData = new Intl.DateTimeFormat(locale, { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
   function tick() {
-    if (el) el.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    var agora = new Date();
+    if (el) el.textContent = fmtHora.format(agora);
+    if (elData) elData.textContent = fmtData.format(agora);
   }
   tick(); setInterval(tick, 1000);
   var ano = document.getElementById("year");

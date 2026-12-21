@@ -984,3 +984,19 @@ body[class*="theme-"] .marquee{background:var(--roxo-escuro);color:var(--destaqu
 
 /* Ajustes 2026-12-20 (13): rolagem suave sempre (o JS anima os links) */
 html{scroll-behavior:smooth!important}
+
+
+/* Ajustes 2026-12-20 (14): relógio+data do visitante na header,
+   adesivo novo no hero e marquee sem WinRust/RustCord */
+.relogio{
+  display:flex;flex-direction:column;align-items:flex-end;gap:.08rem;
+  margin-right:.85rem;line-height:1.12;text-align:right;white-space:nowrap;
+}
+.relogio-data{font-size:.72rem;font-weight:600;letter-spacing:.04em;opacity:.82;text-transform:capitalize}
+.relogio-hora{font-size:1rem;font-weight:800}
+.marquee-trilho{animation-duration:84s}
+@media (max-width:820px){
+  .relogio{display:flex;margin-right:.35rem}
+  .relogio-data{display:none}
+  .relogio-hora{font-size:.86rem}
+}
