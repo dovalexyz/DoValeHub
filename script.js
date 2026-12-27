@@ -89,20 +89,10 @@
       }
     });
   }
-  function proximoDia24() {
-    var agora = new Date();
-    var alvo = new Date(agora.getFullYear(), agora.getMonth(), 24, 0, 0, 0);
-    if (alvo.getTime() <= agora.getTime()) {
-      alvo = new Date(agora.getFullYear(), agora.getMonth() + 1, 24, 0, 0, 0);
-    }
-    return alvo;
-  }
   var caixaJjk = document.getElementById("contagemJjk");
-  var caixaDia24 = document.getElementById("contagemDia24");
   var alvoJjk = new Date(2027, 9, 1, 0, 0, 0); // 1º de outubro de 2027
   function tick() {
     preencher(caixaJjk, alvoJjk);
-    preencher(caixaDia24, proximoDia24());
   }
   tick();
   setInterval(tick, 1000);
@@ -1774,7 +1764,7 @@ try {
 // Usa translate/scale individuais, somando à inclinação torta de base.
 (function hoverAnimado() {
   const SEL_GRANDE = ".peca,.projeto,.arte,.mural-card,.video-card,.canal-mini," +
-    ".contas li,.links-grade a,.hero-numeros li,.canal-numeros li,.contagem span," +
+    ".links-grade a,.hero-numeros li,.canal-numeros li,.contagem span," +
     ".mahoraga-tags li,.historia-lista li,.upgrades li,.adaptar-caixa,.player," +
     ".jogo-box,.mahoraga-foto,.jjk";
   const SEL_PEQUENO = ".track-btn,.acao-btn,.menu a,.marca,.botao";
