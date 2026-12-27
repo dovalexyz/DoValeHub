@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -39,7 +39,6 @@
     <a href="#som">Som</a>
     <a href="#jogo">Jogo</a>
     <a href="#mural">Mural</a>
-    <a href="#dia24">Dia 24</a>
     <a class="menu-cta" href="https://www.youtube.com/@dovalexyz?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
   </nav>
   <div class="acoes" aria-label="Temas e festa">
@@ -141,7 +140,7 @@
     <div class="upgrades revelar">
       <h3 class="upgrades-titulo">Próximos upgrades no radar</h3>
       <ul>
-        <li><span>Headset Pichau Vega Pro 7.1</span><em>dia 24</em></li>
+        <li><span>Headset Pichau Vega Pro 7.1</span><em>no radar</em></li>
         <li><span>NVMe 240 GB pro sistema</span><em>na promoção</em></li>
         <li><span>Tomada inteligente pro Wake-on-LAN</span><em>depois</em></li>
         <li><span>i7-3770, 8 threads</span><em>um dia</em></li>
@@ -160,21 +159,13 @@
       <article class="projeto revelar">
         <span class="projeto-num" aria-hidden="true">01</span>
         <div>
-          <h3>WinRust <span class="tag tag-teste">fase de teste</span></h3>
-          <p>Windows mais leve pra PC fraco respirar. Menos peso, mais desempenho.</p>
+          <h3>NyxCord <span class="tag tag-teste">em desenvolvimento</span></h3>
+          <p>Meu Discord nativo em Rust: cápsulas de vidro, neon roxo, animação em tudo e leve de verdade.</p>
         </div>
-        <a class="botao botao-destaque" href="https://github.com/Lemxy/WinRust/tree/main" target="_blank" rel="noopener">Ver repositório ↗</a>
+        <a class="botao botao-destaque" href="https://github.com/dovalexyz/NyxCord" target="_blank" rel="noopener">Ver repositório ↗</a>
       </article>
       <article class="projeto revelar">
         <span class="projeto-num" aria-hidden="true">02</span>
-        <div>
-          <h3>RustCord <span class="tag tag-teste">fase de teste</span></h3>
-          <p>Discord mais leve em Rust, pra PC fraco não engasgar.</p>
-        </div>
-        <a class="botao botao-destaque" href="https://github.com/VRonGitHub/RustCord" target="_blank" rel="noopener">Ver repositório ↗</a>
-      </article>
-      <article class="projeto revelar">
-        <span class="projeto-num" aria-hidden="true">03</span>
         <div>
           <h3>Mahoraga <span class="tag tag-online">online</span></h3>
           <p>Meu agente pessoal. O melhor adaptador de poderes.</p>
@@ -182,12 +173,12 @@
         <a class="botao botao-destaque" href="#mahoraga">Conhecer ↓</a>
       </article>
       <article class="projeto revelar">
-        <span class="projeto-num" aria-hidden="true">04</span>
+        <span class="projeto-num" aria-hidden="true">03</span>
         <div>
           <h3>Código <span class="tag tag-sempre">sempre</span></h3>
           <p>VS Code e Visual Studio. C++, .NET e o que aparecer.</p>
         </div>
-        <a class="botao botao-destaque" href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="botao botao-destaque" href="https://github.com/dovalexyz" target="_blank" rel="noopener">GitHub ↗</a>
       </article>
     </div>
   </section>
@@ -375,28 +366,6 @@
     </ol>
   </section>
 
-  <!-- ============ DIA 24 ============ -->
-  <section class="secao secao-roxa secao-dia24" id="dia24" aria-labelledby="titulo-dia24">
-    <div class="dia24-grade">
-      <div class="revelar">
-        <p class="etiqueta etiqueta-clara">missão setup</p>
-        <h2 id="titulo-dia24">CONTAGEM<br>PRO DIA 24</h2>
-        <p class="secao-lead-claro">O Vega Pro tá no radar e as contas já estão fechadas. Dívidas primeiro, rolê garantido, sem loucura.</p>
-        <div class="contagem contagem-grande" id="contagemDia24" role="timer" aria-label="Contagem para o dia 24">
-          <span><strong data-u="dias">--</strong><small>dias</small></span>
-          <span><strong data-u="horas">--</strong><small>horas</small></span>
-          <span><strong data-u="min">--</strong><small>min</small></span>
-          <span><strong data-u="seg">--</strong><small>seg</small></span>
-        </div>
-      </div>
-      <ul class="contas revelar" aria-label="Contas do dia 24">
-        <li><span>Entram</span><strong>R$ 770</strong><small>R$ 600 + R$ 170, somado certinho</small></li>
-        <li><span>Dívidas primeiro</span><strong>R$ 15,71 + R$ 266,64</strong><small>depois delas sobram R$ 487,65</small></li>
-        <li><span>Vega Pro</span><strong>R$ 132,91</strong><small>preço conferido de novo no dia</small></li>
-        <li><span>Rolê garantido</span><strong>R$ 80 reservados</strong><small>sobra final: R$ 354,74</small></li>
-      </ul>
-    </div>
-  </section>
 
 
   <section class="ano-novo-banner" id="anoNovoBanner" aria-label="Contagem para a virada do ano">
@@ -438,6 +407,6 @@
 
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=54"></script>
+<script src="script.js?v=55"></script>
 </body>
 </html>
