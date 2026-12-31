@@ -1004,3 +1004,37 @@ html{scroll-behavior:smooth!important}
 @media (min-width:821px){
   .menu a:not(.menu-cta){position:relative;top:4px}
 }
+
+/* Ajuste 2026-12-31: header mobile sem sobreposição nem overflow.
+   Em telas estreitas marca, botões de efeito e hambúrguer encolhem
+   e se reordenam (marca | efeitos | menu); o relógio some no celular
+   pra caber tudo em ~375px sem rolagem horizontal. */
+@media (max-width:820px){
+  .topo{gap:.5rem;padding:.6rem .8rem;flex-wrap:nowrap}
+  .marca{order:1;flex:0 1 auto;min-width:0;gap:.5rem;font-size:1.25rem}
+  .marca img{width:44px;flex:none}
+  .marca span{white-space:nowrap}
+  .acoes{order:2;margin-left:auto;flex:none;gap:.3rem}
+  .acao-btn{width:36px;height:36px;font-size:1rem;flex:none}
+  .hamburguer{order:3;flex:none;width:48px;height:42px}
+  .relogio-hora{font-size:.8rem}
+}
+@media (max-width:640px){
+  .relogio{display:none}
+  .marca{font-size:1.1rem;gap:.45rem}
+  .marca img{width:40px}
+  .acao-btn{width:33px;height:33px}
+  .hamburguer{width:44px;height:40px}
+}
+@media (max-width:400px){
+  .topo{gap:.4rem;padding:.55rem .6rem}
+  .marca{font-size:1rem}
+  .marca img{width:36px}
+  .acoes{gap:.22rem}
+  .acao-btn{width:30px;height:30px;font-size:.92rem;border-width:2px;box-shadow:2px 2px 0 var(--preto)}
+  .hamburguer{width:40px;height:38px;border-width:2px;box-shadow:2px 2px 0 var(--preto)}
+  .hamburguer span{width:20px}
+}
+@media (max-width:340px){
+  .marca span{display:none}
+}
