@@ -12,7 +12,7 @@ document.addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.
 let luas=parseInt(localStorage.getItem("dovale-luas")||"0",10)||0;
 function mostrarLuas(){$("#luaCounterText").innerHTML="Nyx já coletou <strong>"+luas+"</strong> luas neste site";}
 function somLua(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=somLua.ctx||(somLua.ctx=new C());[880,1174,1568].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;const t=ctx.currentTime+i*.09;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.75);});}catch(e){}}
-function luaGrande(){const l=$("#luaGrande");l.classList.add("ativa");clearTimeout(l._t);l._t=setTimeout(()=>l.classList.remove("ativa"),6500);}
+function luaGrande(){const l=$("#luaGrande");l.classList.remove("saindo");void l.offsetWidth;l.classList.add("ativa");clearTimeout(l._t);clearTimeout(l._t2);l._t=setTimeout(()=>{l.classList.add("saindo");l._t2=setTimeout(()=>l.classList.remove("ativa","saindo"),900);},5600);}
 function coletar(n,msg){luas+=n;localStorage.setItem("dovale-luas",String(luas));mostrarLuas();somLua();luaGrande();if(msg)$("#luaMsg").textContent=msg;}
 $("#luaBtn").addEventListener("click",()=>coletar(1,"Lua coletada. A Nyx agradece. 🌙"));
 $("#btnLuaRodape").addEventListener("click",()=>coletar(1));
@@ -51,4 +51,38 @@ form.addEventListener("submit",async e=>{e.preventDefault();
  locais.unshift(rec);localStorage.setItem("dovale-mural",JSON.stringify(locais.slice(0,60)));render(locais);
  $("#muralMsg").value="";aviso.textContent="Recado marcado no mural! Valeu pela visita. 💜";
  if(sb)await sb.from("mural").insert({nome,recado:msg});});
+})();
+
+// navegacao animada: smooth + secao chegando + link ativo
+(function(){const links=$$("#menu a");
+ links.forEach(a=>a.addEventListener("click",e=>{const alvo=document.querySelector(a.getAttribute("href"));if(!alvo)return;
+  e.preventDefault();history.replaceState(null,"",a.getAttribute("href"));
+  alvo.scrollIntoView({behavior:"smooth",block:"start"});
+  alvo.classList.remove("chegou");void alvo.offsetWidth;setTimeout(()=>alvo.classList.add("chegou"),350);
+  alvo.querySelectorAll(".revelar").forEach(el=>el.classList.add("visivel"));$("#menu").classList.remove("aberto");}));
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle("ativo",a.getAttribute("href")==="#"+en.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+ $$("section[id]").forEach(s=>io.observe(s));})();
+// 32 idiomas do Discord: traducao dos textos visiveis (MyMemory, com cache local)
+(function(){const sel=$("#seletorIdioma");if(!sel)return;
+ const mapa={"pt-BR":"pt","en-US":"en","en-GB":"en-GB","es-419":"es","es-ES":"es","sv-SE":"sv","no":"nb","zh-CN":"zh-CN","zh-TW":"zh-TW"};
+ const nos=[];const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+   const p=n.parentElement;if(!p||p.closest("script,style,select,svg,.mural-grid"))return NodeFilter.FILTER_REJECT;
+   return /[A-Za-zÀ-ÿ]{3,}/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+ while(walker.nextNode())nos.push({no:walker.currentNode,orig:walker.currentNode.nodeValue});
+ const titulo=document.title;
+ async function traduzir(cod){document.documentElement.lang=cod;localStorage.setItem("dovale-idioma",cod);
+  if(cod==="pt-BR"){nos.forEach(x=>x.no.nodeValue=x.orig);document.title=titulo;return;}
+  const alvo=mapa[cod]||cod.split("-")[0];const cacheKey="dovale-traducao-"+cod;
+  let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||"{}");}catch(e){}
+  const faltam=[...new Set(nos.map(x=>x.orig.trim()).filter(t=>!cache[t]))];
+  sel.closest(".idioma").classList.add("traduzindo");
+  try{for(let i=0;i<faltam.length;i+=6){const lote=faltam.slice(i,i+6);
+    await Promise.all(lote.map(async t=>{try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t.slice(0,480))+"&langpair=pt|"+alvo);
+      const d=await r.json();const tr=d&&d.responseData&&d.responseData.translatedText;
+      if(tr&&!/QUERY LENGTH|INVALID|MYMEMORY WARNING/i.test(tr))cache[t]=tr;}catch(e){}}));}
+   localStorage.setItem(cacheKey,JSON.stringify(cache));}finally{sel.closest(".idioma").classList.remove("traduzindo");}
+  nos.forEach(x=>{const t=x.orig.trim();if(cache[t])x.no.nodeValue=x.orig.replace(t,cache[t]);});}
+ sel.addEventListener("change",()=>traduzir(sel.value));
+ const salvo=localStorage.getItem("dovale-idioma");
+ if(salvo&&salvo!=="pt-BR"&&[...sel.options].some(o=>o.value===salvo)){sel.value=salvo;traduzir(salvo);}
 })();
