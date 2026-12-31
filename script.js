@@ -483,7 +483,7 @@ document.getElementById("adaptBtn").addEventListener("click", girarRoda);
 const matrixCanvas = document.getElementById("matrix");
 const mCtx = matrixCanvas.getContext("2d");
 let matrixOn = false, drops = [];
-const glyphs = "アイウエオカキクケコサシスセソ0123456789MAHORAGA";
+const glyphs = "アイウエオカキクケコサシスセソ0123456789NYX🌙";
 function matrixLoop() {
   if (!matrixOn) return;
   mCtx.globalCompositeOperation = "destination-out";
@@ -621,14 +621,14 @@ function ativarEasterEgg() {
   if (typeof somDaRoda === "function") somDaRoda(); // mesmo som do botão Adaptar
   setMatrix(true);
   mostrarMahoragaParede(9500);
-  document.getElementById("adaptMsg").textContent = "Fenômeno compreendido. Adaptação completa.";
+  document.getElementById("adaptMsg").textContent = "Lua encontrada. Nyx Manager na área. 🌙";
   eggTimers.push(setTimeout(() => setMatrix(false), 9000));
   eggTimers.push(setTimeout(() => { eggAtivo = false; }, 11500));
 }
 addEventListener("keydown", (e) => {
   if (e.key.length !== 1) return;
   typed = (typed + e.key.toLowerCase()).slice(-8);
-  if (typed === "mahoraga") ativarEasterEgg();
+  if (typed === "nyx") ativarEasterEgg();
 });
 
 // Barra de progresso de rolagem + botão voltar ao topo
@@ -838,7 +838,7 @@ addEventListener("pointerdown", (e) => {
 // Agora ela nasce com a página, pré-carregada, e entra/sai via WAAPI.
 const mahoragaParede = document.createElement("img");
 mahoragaParede.id = "mahoraga-parede";
-mahoragaParede.src = "mahoraga-parede.png";
+mahoragaParede.src = "nyx-manager.webp";
 mahoragaParede.alt = "";
 mahoragaParede.setAttribute("aria-hidden", "true");
 document.body.appendChild(mahoragaParede);
@@ -891,7 +891,7 @@ function esconderMahoragaParede() {
     ultimo = agora;
     if (toques >= 5) {
       toques = 0;
-      "mahoraga".split("").forEach(function (k) { dispatchEvent(new KeyboardEvent("keydown", { key: k })); });
+      "nyx".split("").forEach(function (k) { dispatchEvent(new KeyboardEvent("keydown", { key: k })); });
     }
   });
   var rodapeBtn = document.getElementById("btnAdaptarRodape");
@@ -907,7 +907,7 @@ function esconderMahoragaParede() {
 // 1) Contador de adaptações (salvo no navegador)
 function mostrarAdaptacoes(n) {
   const el = document.getElementById("adaptCounterText");
-  if (el) el.innerHTML = "Mahoraga já se adaptou <strong>" + n + "</strong> " + (n === 1 ? "vez" : "vezes") + " neste site";
+  if (el) el.innerHTML = "Nyx já coletou <strong>" + n + "</strong> " + (n === 1 ? "lua" : "luas") + " neste site";
 }
 function contarAdaptacao(qtd) {
   qtd = (typeof qtd === "number" && qtd > 0) ? qtd : 1;
@@ -1179,11 +1179,11 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
     roda.style.top = (s / 2 + Math.random() * (h - s)) + "px";
   }
   function titulo(p) {
-    if (p >= 45) return "MAHORAGA SUPREMO 👑";
-    if (p >= 35) return "Adaptador Lendário 🔥";
-    if (p >= 25) return "Adaptador Brabo 💪";
-    if (p >= 15) return "Adaptador em evolução 🌀";
-    return "Adaptador Iniciante 🌱";
+    if (p >= 45) return "NYX SUPREMA 👑";
+    if (p >= 35) return "Caçador de Luas Lendário 🔥";
+    if (p >= 25) return "Caçador de Luas Brabo 💪";
+    if (p >= 15) return "Caçador de Luas em evolução 🌙";
+    return "Caçador de Luas Iniciante 🌱";
   }
   function fim() {
     jogando = false;
@@ -1193,7 +1193,7 @@ document.getElementById("adaptBtn").addEventListener("click", () => contarAdapta
       recorde = pontos; elRecorde.textContent = recorde;
       try { localStorage.setItem("dovale-jogo-recorde", String(recorde)); } catch (e) {}
     }
-    msg.innerHTML = "Tempo! Você pegou <strong>" + pontos + "</strong> adaptações.<br>" + titulo(pontos) + (novoRecorde && pontos > 0 ? "<br>🏆 Novo recorde!" : "");
+    msg.innerHTML = "Tempo! Você pegou <strong>" + pontos + "</strong> luas.<br>" + titulo(pontos) + (novoRecorde && pontos > 0 ? "<br>🏆 Novo recorde!" : "");
     startBtn.textContent = "↻ Jogar de novo";
     overlay.classList.remove("oculto");
   }
@@ -1245,7 +1245,7 @@ try {
   if (!form || !grid) return;
   const CHAVE = "dovale-mural";
   const sementes = [
-    { nome: "Mahoraga 🌀", msg: "Primeiro recado do mural: eu me adaptei a esse site inteiro. Quem pode, pode.", data: "20/12/2026" },
+    { nome: "Nyx Manager 🌙", msg: "Primeiro recado do mural: agora esse Hub é meu também. Quem pode, pode.", data: "31/12/2026" },
     { nome: "Luizão", msg: "Funciona não. Pode voltar a dormir.", data: "20/12/2026" },
   ];
   function carregar() {
@@ -1308,7 +1308,7 @@ try {
     if (nome.length < 2 || texto.length < 2) { aviso.textContent = "Escreve seu nome e um recadinho de verdade, vai. 😅"; aviso.classList.add("erro"); return; }
     if (Date.now() - ultimoEnvio < 8000) { aviso.textContent = "Calma aí, um recado de cada vez. Espera uns segundinhos. ⏳"; aviso.classList.add("erro"); return; }
     if (temPalavreado(nome) || temPalavreado(texto)) {
-      aviso.textContent = "Ôpa! O Mahoraga barrou esse recado: nada de palavreado nem link no mural. Reescreve bonitinho que passa. 🌀";
+      aviso.textContent = "Ôpa! A Nyx barrou esse recado: nada de palavreado nem link no mural. Reescreve bonitinho que passa. 🌙";
       aviso.classList.add("erro");
       form.classList.remove("treme"); void form.offsetWidth; form.classList.add("treme");
       return;
