@@ -138,3 +138,13 @@ html{scroll-behavior:auto}
 .canal-videos .video{position:relative;z-index:5;isolation:isolate;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important}
 .canal-videos .video iframe{filter:none!important;backdrop-filter:none!important}
 .canal-foto{object-position:center}
+
+/* hero centralizado + responsivo completo 2026-12-31 */
+.hero{margin:0 auto;text-align:center}
+.hero .lead{margin-left:auto;margin-right:auto}
+.hero .acoes{justify-content:center}
+.hero .stats{text-align:center}
+@media(max-width:1024px){.bento{grid-template-columns:repeat(2,1fr)}.specs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){h1{font-size:clamp(1.9rem,9vw,2.6rem)}.bento,.specs,.canal,.nyx-sec{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.topo{flex-wrap:wrap;border-radius:28px}.marca{font-size:1.05rem}.idioma select{max-width:5.5rem}.secao{padding:2.6rem 0}footer{padding:1.6rem 1rem}.arena{height:280px}.mural-form input{min-width:0;width:100%}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr;padding:.9rem}.btn{padding:.65rem 1rem}.topo{gap:.6rem;padding:.55rem .8rem}}
+
