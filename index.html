@@ -6,7 +6,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=82">
+<link rel="stylesheet" href="style.css?v=83">
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="nyx-glass" x="-20%" y="-20%" width="140%" height="140%">
@@ -19,11 +19,11 @@
 <header class="topo vidro">
   <a class="marca" href="#inicio"><img src="logo.png" alt="" width="44" height="34"><span>DoVale<em>Hub</em></span></a>
   <nav id="menu" aria-label="Navegação">
-    <a href="#projetos">Projetos</a><a href="#nyx">Nyx Manager</a><a href="#setup">Setup</a>
-    <a href="#canal">Canal</a><a href="#mural">Mural</a>
+    <a href="#projetos" data-i18n="projetos">Projetos</a><a href="#nyx" data-i18n="nyx">Nyx Manager</a><a href="#setup" data-i18n="setup">Setup</a>
+    <a href="#canal" data-i18n="canal">Canal</a><a href="#mural" data-i18n="mural">Mural</a>
   </nav>
   <div class="topo-dir"><label class="idioma vidro"><span aria-hidden="true">🌐</span><select id="seletorIdioma" aria-label="Idioma / Language"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="bg">Български</option><option value="cs">Čeština</option><option value="da">Dansk</option><option value="de">Deutsch</option><option value="el">Ελληνικά</option><option value="es-419">Español (Latam)</option><option value="es-ES">Español</option><option value="fi">Suomi</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="hr">Hrvatski</option><option value="hu">Magyar</option><option value="id">Bahasa Indonesia</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="lt">Lietuvių</option><option value="nl">Nederlands</option><option value="no">Norsk</option><option value="pl">Polski</option><option value="ro">Română</option><option value="ru">Русский</option><option value="sv-SE">Svenska</option><option value="th">ไทย</option><option value="tr">Türkçe</option><option value="uk">Українська</option><option value="vi">Tiếng Việt</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select></label><span id="clock" class="relogio"></span>
-  <a class="btn btn-roxo" href="https://www.youtube.com/@dovalexyz?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
+  <a class="btn btn-roxo" href="https://www.youtube.com/@dovalexyz?sub_confirmation=1" target="_blank" rel="noopener" data-i18n="inscrever">Inscrever-se</a>
   <button id="btnMenu" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
 </header>
 <main id="inicio">
@@ -32,7 +32,7 @@
     <p class="tag">● online · hub pessoal</p>
     <h1>MIL XITARÃO AO TEU LADO,<br>DEZ MIL A TUA ESQUERDA,<br>MAS TU NÃO SERÁS <span>BANIDO!</span></h1>
     <p class="lead">Sou o <strong>DoVale</strong>. Construo software leve em Rust, cuido da minha comunidade e deixo meu PC antigo voando. Este é o meu hub — sério, roxo e de vidro.</p>
-    <div class="acoes"><a class="btn btn-roxo" href="#projetos">Ver projetos</a><a class="btn vidro" href="#nyx">Conhecer a Nyx</a></div>
+    <div class="acoes"><a class="btn btn-roxo" href="#projetos" data-i18n="verProjetos">Ver projetos</a><a class="btn vidro" href="#nyx" data-i18n="conhecerNyx">Conhecer a Nyx</a></div>
     <ul class="stats vidro">
       <li><strong>16 GB</strong><span>RAM DDR3</span></li><li><strong>GTX 1650</strong><span>placa de vídeo</span></li>
       <li><strong>i5-3470</strong><span>4 núcleos</span></li><li><strong>LTSC 24H2</strong><span>Windows leve</span></li>
@@ -45,17 +45,17 @@
 </section>
 
 <section id="projetos" class="secao">
-  <header class="cab revelar"><p class="tag">comunidade e código</p><h2>Projetos</h2></header>
+  <header class="cab revelar"><p class="tag" data-i18n="comunidade">comunidade e código</p><h2 data-i18n="projetos">Projetos</h2></header>
   <div class="bento">
     <article class="card vidro grande revelar"><span class="num">01</span><h3>NyxCord</h3>
       <p>Cliente Discord nativo em Rust, com vidro real estilo rust-glass, animação em tudo e consumo baixo de verdade.</p>
-      <a class="btn btn-roxo" href="https://github.com/dovalexyz/NyxCord" target="_blank" rel="noopener">Repositório ↗</a></article>
+      <a class="btn btn-roxo" href="https://github.com/dovalexyz/NyxCord" target="_blank" rel="noopener" data-i18n="repositorio">Repositório ↗</a></article>
     <article class="card vidro revelar"><span class="num">02</span><h3>Site do NyxCord</h3>
       <p>Funções, prévias, download e comunidade do NyxCord.</p>
-      <a class="btn vidro" href="https://dovalexyz.github.io/NyxCord-Website/" target="_blank" rel="noopener">Acessar ↗</a></article>
+      <a class="btn vidro" href="https://dovalexyz.github.io/NyxCord-Website/" target="_blank" rel="noopener" data-i18n="acessar">Acessar ↗</a></article>
     <article class="card vidro revelar"><span class="num">03</span><h3>NyxSong</h3>
       <p>App de música em Rust em planejamento: Spotify e YouTube Music num player só, sem WebView.</p>
-      <a class="btn vidro" href="https://github.com/dovalexyz/NyxSong" target="_blank" rel="noopener">Repositório ↗</a></article>
+      <a class="btn vidro" href="https://github.com/dovalexyz/NyxSong" target="_blank" rel="noopener" data-i18n="repositorio">Repositório ↗</a></article>
     <article class="card vidro revelar"><span class="num">04</span><h3>Código aberto</h3>
       <p>Rust, C++ e o que aparecer. Tudo que eu publico fica no GitHub.</p>
       <a class="btn vidro" href="https://github.com/dovalexyz" target="_blank" rel="noopener">GitHub ↗</a></article>
@@ -71,7 +71,7 @@
     <p>Cabelo roxo, Juliette espelhada, camisa do Brasil, short jeans, chinelo, tatuagem Nyx no pescoço e presinhas de vampira. Direta, com detalhe e opinião própria.</p>
     <div class="lua-box vidro">
       <p id="luaCounterText">Nyx já coletou <strong>0</strong> luas neste site</p>
-      <button class="btn btn-roxo" id="luaBtn" type="button">Coletar lua 🌙</button>
+      <button class="btn btn-roxo" id="luaBtn" type="button" data-i18n="coletarLua">Coletar lua 🌙</button>
       <p id="luaMsg" aria-live="polite"></p>
       <small>Psst… existe um easter egg escondido valendo +3 luas.</small>
     </div>
@@ -80,7 +80,7 @@
 </section>
 
 <section id="setup" class="secao">
-  <header class="cab revelar"><p class="tag">a máquina</p><h2>Setup sem frescura</h2>
+  <header class="cab revelar"><p class="tag" data-i18n="maquina">a máquina</p><h2>Setup sem frescura</h2>
   <p class="lead">Peça antiga, placa modificada e Windows leve. Não é o PC mais novo do mundo — é o meu, e aguenta o tranco.</p></header>
   <div class="specs">
     <article class="card vidro revelar"><small>placa-mãe</small><h3>Q77 modificada</h3><p>Mais mod que GT 730 de 4 GB. Tem até slot M.2.</p></article>
@@ -98,34 +98,34 @@
     <article class="card vidro revelar">
       <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/jIetwqa9wDc" title="Steam Tools no Windows 10/11" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <h3>Steam Tools no Windows 10/11 (Passo a Passo) - 2026</h3>
-      <a class="btn btn-roxo" href="https://www.youtube.com/watch?v=jIetwqa9wDc" target="_blank" rel="noopener">Ver no YouTube ↗</a>
+      <a class="btn btn-roxo" href="https://www.youtube.com/watch?v=jIetwqa9wDc" target="_blank" rel="noopener" data-i18n="verYoutube">Ver no YouTube ↗</a>
     </article>
     <aside class="card vidro revelar"><h3>“A dreamer.”</h3>
       <ul class="canal-nums"><li><strong>4</strong> inscritos</li><li><strong>622</strong> visualizações</li><li><strong>16/05/2026</strong> entrou no YouTube</li></ul>
-      <a class="btn vidro" href="https://www.youtube.com/@dovalexyz" target="_blank" rel="noopener">Abrir canal ↗</a></aside>
+      <a class="btn vidro" href="https://www.youtube.com/@dovalexyz" target="_blank" rel="noopener" data-i18n="abrirCanal">Abrir canal ↗</a></aside>
   </div>
 </section>
 
 <section id="jogo" class="secao">
-  <header class="cab revelar"><p class="tag">mini-jogo</p><h2>Pegue a Lua 🌙</h2>
+  <header class="cab revelar"><p class="tag" data-i18n="miniJogo">mini-jogo</p><h2>Pegue a Lua 🌙</h2>
   <p class="lead">A lua roxa foge de você. Clique nela o máximo de vezes em 30 segundos — cada clique conta no contador da Nyx.</p></header>
   <div class="card vidro jogo revelar">
     <div class="placar"><span>⏱ <strong id="jogoTempo">30</strong>s</span><span>🎯 <strong id="jogoPontos">0</strong> luas</span><span>🏆 recorde <strong id="jogoRecorde">0</strong></span></div>
     <div class="arena" id="jogoArena">
       <button id="jogoLua" type="button" aria-label="Lua roxa da Nyx">🌙</button>
       <div class="overlay" id="jogoOverlay"><p id="jogoMsg">Pronto pra pegar a lua?</p>
-      <button class="btn btn-roxo" id="jogoStart" type="button">▶ Começar</button></div>
+      <button class="btn btn-roxo" id="jogoStart" type="button" data-i18n="comecar">▶ Começar</button></div>
     </div>
   </div>
 </section>
 
 <section id="mural" class="secao">
-  <header class="cab revelar"><p class="tag">recados da galera</p><h2>Mural do Hub</h2>
+  <header class="cab revelar"><p class="tag" data-i18n="recados">recados da galera</p><h2>Mural do Hub</h2>
   <p class="lead">Passou por aqui? Deixa um recado. Sem palavrão nem link — a Nyx tá de olho.</p></header>
   <form class="mural-form vidro revelar" id="muralForm" autocomplete="off">
     <input id="muralNome" maxlength="24" placeholder="Seu nome ou apelido" required aria-label="Seu nome">
     <input id="muralMsg" maxlength="140" placeholder="Seu recado (até 140 letras)" required aria-label="Seu recado">
-    <button class="btn btn-roxo" type="submit">Deixar recado</button>
+    <button class="btn btn-roxo" type="submit" data-i18n="deixarRecado">Deixar recado</button>
   </form>
   <p id="muralAviso" aria-live="polite"></p>
   <div class="mural-grid" id="muralGrid"></div>
@@ -133,10 +133,10 @@
 </main>
 <footer class="vidro">
   <p class="frase">QUEM PODE, <span>PODE.</span></p>
-  <button class="btn vidro" id="btnLuaRodape" type="button">Coletar lua 🌙</button>
+  <button class="btn vidro" id="btnLuaRodape" type="button" data-i18n="coletarLua">Coletar lua 🌙</button>
   <p class="credito">Feito pelo DoVale com a Nyx Manager 🌙 · <span id="year"></span> · O SUL É O COMANDO</p>
 </footer>
 <script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=82"></script>
+<script src="script.js?v=83"></script>
 </body></html>
