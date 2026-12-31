@@ -120,3 +120,14 @@ section[id]{scroll-margin-top:110px}
  .topo nav a,.topo nav a::after{transition:all .4s cubic-bezier(.2,1.4,.3,1)!important}
  html{scroll-behavior:smooth!important}
 }
+
+/* rodada 2026-12-31c */
+.canal-card{display:flex;align-items:center;gap:1.4rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.canal-foto{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--pink);box-shadow:0 0 30px rgba(255,0,200,.45);position:relative;z-index:3}
+.canal-info{flex:1;min-width:220px}.canal-info h3{font-size:1.7rem}
+.canal-arroba{color:var(--suave);margin:.2rem 0 .6rem!important}
+.canal-card .canal-nums{display:flex;gap:1.6rem;flex-wrap:wrap;margin:0}
+.canal-videos .card{padding:1.4rem}
+html{scroll-behavior:auto}
+.secao.chegou{animation:secaoChegou 1s cubic-bezier(.2,1.25,.3,1)!important}
+@media(max-width:900px){.canal-card{justify-content:center;text-align:center}.canal-card .canal-nums{justify-content:center}}
