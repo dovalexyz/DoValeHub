@@ -162,7 +162,7 @@ h3{font-size:1.35rem;line-height:1.2}
   transform:rotate(-4deg);
   box-shadow:12px 12px 0 rgba(0,0,0,.35);
 }
-.hero-mahoraga{
+.hero-nyx{
   position:relative;z-index:2;width:100%;
   filter:drop-shadow(10px 14px 0 rgba(0,0,0,.35));
   transform:rotate(1.5deg);
@@ -242,43 +242,43 @@ h3{font-size:1.35rem;line-height:1.2}
 .projeto h3{font-family:var(--fonte-display);text-transform:uppercase;font-size:clamp(1.4rem,3vw,2rem)}
 .projeto p{margin-top:.4rem;font-weight:500;color:#e6e0ff}
 
-/* mahoraga */
-.roda-mahoraga{width:min(560px,90vw);left:-190px;bottom:-190px;color:rgba(255,255,255,.14)}
-.mahoraga-grade{position:relative;display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
-.mahoraga-foto{transform:rotate(-2.5deg)}
-.mahoraga-foto img{border:5px solid var(--preto);border-radius:28px;box-shadow:14px 14px 0 var(--preto);width:100%}
-.mahoraga-foto figcaption{
+/* Nyx */
+.lua-secao{width:min(560px,90vw);left:-190px;bottom:-190px;color:rgba(255,255,255,.14)}
+.nyx-grade{position:relative;display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.nyx-foto{transform:rotate(-2.5deg)}
+.nyx-foto img{border:5px solid var(--preto);border-radius:28px;box-shadow:14px 14px 0 var(--preto);width:100%}
+.nyx-foto figcaption{
   display:inline-block;margin-top:-1.4rem;margin-left:1.2rem;position:relative;
   background:var(--destaque);color:var(--preto);font-weight:700;
   border:3px solid var(--preto);border-radius:999px;padding:.4rem 1.1rem;
   transform:rotate(-2deg);box-shadow:4px 4px 0 var(--preto);
 }
-.mahoraga-texto h2{text-shadow:6px 6px 0 rgba(0,0,0,.35);margin-bottom:1.3rem}
-.mahoraga-texto p{font-size:1.13rem;font-weight:500;max-width:38rem;margin-bottom:1rem}
-.adaptar-caixa{
+.nyx-texto h2{text-shadow:6px 6px 0 rgba(0,0,0,.35);margin-bottom:1.3rem}
+.nyx-texto p{font-size:1.13rem;font-weight:500;max-width:38rem;margin-bottom:1rem}
+.lua-caixa{
   background:var(--branco);color:var(--preto);
   border:4px solid var(--preto);border-radius:24px;box-shadow:var(--sombra);
   padding:1.5rem 1.7rem;margin:1.8rem 0;max-width:34rem;
   display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.4rem;
 }
-.adaptar-caixa p{margin:0;font-size:1.1rem}
-.adaptar-caixa strong{font-family:var(--fonte-display);font-size:2rem;color:var(--roxo);vertical-align:-.35rem}
-.adaptar-dica{flex-basis:100%;font-size:.95rem!important;color:#444}
-.mahoraga-tags{list-style:none;display:flex;flex-wrap:wrap;gap:.7rem}
-.mahoraga-tags li{
+.lua-caixa p{margin:0;font-size:1.1rem}
+.lua-caixa strong{font-family:var(--fonte-display);font-size:2rem;color:var(--roxo);vertical-align:-.35rem}
+.lua-dica{flex-basis:100%;font-size:.95rem!important;color:#444}
+.nyx-tags{list-style:none;display:flex;flex-wrap:wrap;gap:.7rem}
+.nyx-tags li{
   font-weight:700;border:3px solid var(--preto);border-radius:999px;padding:.35rem 1rem;
   background:var(--lilas);color:var(--roxo-escuro);box-shadow:3px 3px 0 var(--preto);
 }
-.mahoraga-tags li:nth-child(odd){transform:rotate(-2deg)}
-.mahoraga-tags li:nth-child(even){transform:rotate(2deg);background:var(--destaque);color:var(--preto)}
-.jjk{
+.nyx-tags li:nth-child(odd){transform:rotate(-2deg)}
+.nyx-tags li:nth-child(even){transform:rotate(2deg);background:var(--destaque);color:var(--preto)}
+.nyx-fase{
   position:relative;margin-top:4rem;
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.6rem;
   background:var(--preto);border:4px solid var(--preto);border-radius:26px;
   box-shadow:10px 10px 0 rgba(0,0,0,.4);
   padding:1.8rem clamp(1.4rem,4vw,2.6rem);
 }
-.jjk h3{font-family:var(--fonte-display);text-transform:uppercase;color:var(--destaque);margin-bottom:.4rem}
+.nyx-fase h3{font-family:var(--fonte-display);text-transform:uppercase;color:var(--destaque);margin-bottom:.4rem}
 .contagem{display:flex;gap:.8rem;flex-wrap:wrap}
 .contagem span{
   background:var(--branco);color:var(--preto);
@@ -387,8 +387,8 @@ h3{font-size:1.35rem;line-height:1.2}
   .artes-grade{grid-template-columns:1fr 1fr}
   .arte-larga{grid-column:1/-1}
   .arte:nth-child(2){transform:rotate(1deg)}
-  .mahoraga-grade,.canal-grade{grid-template-columns:1fr}
-  .mahoraga-foto{max-width:460px}
+  .nyx-grade,.canal-grade{grid-template-columns:1fr}
+  .nyx-foto{max-width:460px}
 }
 @media (max-width:820px){
   .hamburguer{display:flex}
@@ -442,15 +442,15 @@ h3{font-size:1.35rem;line-height:1.2}
 @keyframes caret-pisca{50%{opacity:0}}
 .secao-lead-claro{color:#f3efff;max-width:62ch;font-size:1.12rem}
 .botao-roxo{background:var(--roxo);color:var(--branco)}
-.adapt-msg{font-weight:700;min-height:1.5em;color:var(--destaque)}
-.adapt-counter.pulse{animation:pulso-adapt .45s ease}
-@keyframes pulso-adapt{40%{transform:scale(1.03) rotate(-.6deg)}}
-.jjk-roda{width:110px;height:110px;flex:0 0 auto;animation:gira-roda 14s linear infinite}
-.jjk-roda svg{width:100%;height:100%}
+.lua-msg{font-weight:700;min-height:1.5em;color:var(--destaque)}
+.lua-counter.pulse{animation:pulso-lua .45s ease}
+@keyframes pulso-lua{40%{transform:scale(1.03) rotate(-.6deg)}}
+.nyx-fase-lua{width:110px;height:110px;flex:0 0 auto;animation:gira-roda 14s linear infinite}
+.nyx-fase-lua svg{width:100%;height:100%}
 @keyframes gira-roda{to{transform:rotate(360deg)}}
-:root{--wheel-ring:#9d4dff;--wheel-accent:#ff00c8;--wheel-spoke:#7322ff;--wheel-spoke2:#ff4dd6;--wheel-hub:#1e0057;--wheel-rivet:#ffd6f2}
-body.theme-natal{--wheel-ring:#22c55e;--wheel-accent:#ef4444;--wheel-spoke:#dc2626;--wheel-spoke2:#ffffff;--wheel-hub:#052e16}
-body.theme-ano-novo{--wheel-ring:#ff00c8;--wheel-accent:#ffd6f2;--wheel-spoke:#5b00ff;--wheel-spoke2:#ff4dd6;--wheel-hub:#1c1005}
+:root{}
+body.theme-natal{}
+body.theme-ano-novo{}
 /* temas de cor: trocam a paleta sólida inteira */
 body.theme-azul{--roxo:#2563eb;--roxo-forte:#1e40af;--roxo-escuro:#172554;--lilas:#dbeafe}
 body.theme-verde{--roxo:#16a34a;--roxo-forte:#166534;--roxo-escuro:#052e16;--lilas:#dcfce7}
@@ -468,10 +468,10 @@ body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s}
 .lights i{width:12px;height:12px;border-radius:50%;animation:luz-pisca 1.1s ease-in-out infinite alternate}
 @keyframes luz-pisca{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
 body.theme-natal .lights{display:flex}
-.wheel-wrap{position:fixed;left:50%;top:50%;width:min(88vmin,760px);height:min(88vmin,760px);z-index:53;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(-40deg);transition:opacity .8s,transform 2.4s cubic-bezier(.16,.84,.3,1)}
-.wheel-wrap svg{width:100%;height:100%;filter:drop-shadow(0 0 34px rgba(157,77,255,.55))}
-.wheel-wrap.on{opacity:.34;transform:translate(-50%,-50%) scale(1) rotate(180deg)}
-.wheel-wrap.burst{opacity:.6}
+
+
+
+
 .scroll-progress{position:fixed;top:0;left:0;height:6px;width:0;background:var(--destaque);z-index:80;border-bottom:2px solid var(--preto)}
 .to-top{position:fixed;right:18px;bottom:18px;z-index:70;width:56px;height:56px;border-radius:50%;border:3px solid var(--preto);background:var(--destaque);font-size:1.4rem;font-weight:900;cursor:pointer;box-shadow:4px 4px 0 var(--preto);opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .25s,transform .25s}
 .to-top.show{opacity:1;pointer-events:auto;transform:none}
@@ -497,8 +497,8 @@ body.theme-natal .lights{display:flex}
 .jogo-box{background:var(--branco);color:var(--preto);border:4px solid var(--preto);border-radius:26px;box-shadow:10px 10px 0 var(--preto);padding:clamp(1rem,3vw,1.8rem);margin-top:2.2rem;transform:rotate(.5deg)}
 .jogo-placar{display:flex;flex-wrap:wrap;gap:.7rem 1.6rem;font-weight:700;font-size:1.08rem;margin-bottom:1rem}
 .jogo-arena{position:relative;height:min(56vh,430px);min-height:300px;background:radial-gradient(circle at 30% 20%,#2a007a,var(--preto) 72%);border:4px solid var(--preto);border-radius:20px;overflow:hidden;touch-action:manipulation}
-.jogo-roda{position:absolute;left:50%;top:50%;width:84px;height:84px;transform:translate(-50%,-50%);background:none;border:0;cursor:pointer;padding:0;transition:left .16s ease,top .16s ease,width .2s,height .2s;filter:drop-shadow(0 0 14px rgba(255,77,214,.8))}
-.jogo-roda svg{width:100%;height:100%;animation:gira-roda 3.2s linear infinite}
+.jogo-lua{position:absolute;left:50%;top:50%;width:84px;height:84px;transform:translate(-50%,-50%);background:none;border:0;cursor:pointer;padding:0;transition:left .16s ease,top .16s ease,width .2s,height .2s;filter:drop-shadow(0 0 14px rgba(255,77,214,.8))}
+.jogo-lua svg{width:100%;height:100%;animation:gira-roda 3.2s linear infinite}
 .jogo-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center;color:var(--branco);background:rgba(17,16,20,.62);padding:1.2rem;font-size:1.15rem}
 .jogo-overlay.oculto{display:none}
 .jogo-mais{position:absolute;color:var(--destaque);font-weight:900;font-size:1.3rem;pointer-events:none;animation:mais-sobe .72s ease-out forwards;text-shadow:2px 2px 0 var(--preto)}
@@ -551,11 +551,9 @@ body.movendo{cursor:grab;user-select:none}
 body.movendo .mover-alvo{outline:4px dashed var(--destaque)!important;outline-offset:4px}
 body.movendo .mover-arrastando{outline:4px solid var(--destaque)!important;cursor:grabbing;position:relative;z-index:40}
 @media (max-width:820px){.relogio{display:none}.acao-btn{width:40px;height:40px}.acoes{gap:.3rem}}
-@media (prefers-reduced-motion:reduce){.jjk-roda,.jogo-roda svg,.bonequinho-danca,body.modo-festa h2,body.modo-festa .peca,body.modo-festa .projeto,body.modo-festa .mural-card,body.modo-festa .arte{animation:none}}
+@media (prefers-reduced-motion:reduce){.nyx-fase-lua,.jogo-lua svg,.bonequinho-danca,body.modo-festa h2,body.modo-festa .peca,body.modo-festa .projeto,body.modo-festa .mural-card,body.modo-festa .arte{animation:none}}
 
-/* ===== Rodada de ajustes 2026-12-20: laser pink + dark + animação + camadas =====
-   Laser Pink como cor de destaque, seções claras escurecidas,
-   fundo vivo, Mahoraga levitando e easter egg entre fundo e conteúdo. */
+/* Nyx */
 :root{
   --destaque:#ff00c8;
   --destaque-claro:#ff7ae2;
@@ -585,10 +583,10 @@ body{background:var(--fundo);color:var(--texto)}
 #matrix{z-index:1;opacity:0;transition:opacity .9s ease}
 body.matrix-on #matrix{opacity:.55}
 body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s ease}
-.wheel-wrap{z-index:1;opacity:0;transform:translate(-50%,-50%) scale(.72);transition:opacity .9s ease,transform 2.2s cubic-bezier(.16,.84,.3,1)}
-.wheel-wrap.on{opacity:.3;transform:translate(-50%,-50%) scale(1)}
-.wheel-wrap.burst{opacity:.48}
-.wheel-wrap svg{transform-origin:50% 50%;will-change:transform}
+
+
+
+
 .secao>*{position:relative;z-index:2}
 .hero-texto{z-index:3}
 .marquee{z-index:4}
@@ -620,11 +618,11 @@ body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s ease}
 .arte figcaption span{color:var(--destaque-claro)}
 .links-grade a{background:var(--painel-2);color:var(--texto);box-shadow:8px 8px 0 rgba(0,0,0,.65)}
 .links-grade a:nth-child(4){background:var(--destaque);color:#1a0013}
-.adaptar-caixa{background:var(--painel);color:var(--texto);box-shadow:8px 8px 0 rgba(0,0,0,.65)}
-.adaptar-caixa strong{color:var(--destaque-claro)}
-.adaptar-dica{color:var(--texto-suave)!important}
-.mahoraga-tags li{background:var(--painel-2);color:var(--texto)}
-.mahoraga-tags li:nth-child(even){background:var(--destaque);color:#1a0013}
+.lua-caixa{background:var(--painel);color:var(--texto);box-shadow:8px 8px 0 rgba(0,0,0,.65)}
+.lua-caixa strong{color:var(--destaque-claro)}
+.lua-dica{color:var(--texto-suave)!important}
+.nyx-tags li{background:var(--painel-2);color:var(--texto)}
+.nyx-tags li:nth-child(even){background:var(--destaque);color:#1a0013}
 .contagem span{background:var(--painel-2);color:var(--texto)}
 .player,.jogo-box{background:var(--painel);color:var(--texto);box-shadow:10px 10px 0 rgba(0,0,0,.65)}
 .track-btn{background:var(--painel-2);color:var(--texto)}
@@ -652,7 +650,7 @@ body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s ease}
 .acao-btn:hover,.acao-btn.ativo{background:var(--destaque);color:#1a0013}
 .to-top{background:var(--destaque);color:#1a0013}
 
-/* hero: laser pink, blob vivo e Mahoraga levitando bem lento */
+/* Nyx */
 .hero{background:linear-gradient(160deg,#3d00b3 0%,#2a007a 55%,#1d0a38 100%)}
 .hero-pontos{animation:pontos-deriva 18s ease-in-out infinite alternate}
 @keyframes pontos-deriva{from{background-position:0 0;opacity:.75}to{background-position:34px 22px;opacity:1}}
@@ -678,7 +676,7 @@ body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s ease}
   filter:blur(7px);animation:sombra-levita 7s ease-in-out infinite;
 }
 @keyframes sombra-levita{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.78);opacity:.5}}
-.hero-mahoraga{
+.hero-nyx{
   animation:levitar 7s ease-in-out infinite;
   filter:drop-shadow(0 0 22px rgba(255,0,200,.35)) drop-shadow(10px 18px 0 rgba(0,0,0,.35));
   will-change:transform;
@@ -739,7 +737,7 @@ body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s ease}
 .contagem strong{display:inline-block}
 .contagem span.tick strong{animation:tick-pop .45s ease}
 @keyframes tick-pop{40%{transform:scale(1.22);color:var(--destaque-claro)}}
-.adapt-counter strong{transition:color .3s}
+.lua-counter strong{transition:color .3s}
 
 /* brilho varrendo cards no hover (ideia extra) */
 .peca,.projeto,.arte,.mural-card,.video-card{position:relative;overflow:hidden}
@@ -752,8 +750,8 @@ body.matrix-fading #matrix{opacity:0;transition:opacity 2.2s ease}
 .botao{transition:transform .18s,box-shadow .18s,background .18s,color .18s}
 .botao:hover{transform:translate(-2px,-3px) rotate(-.5deg) scale(1.02)}
 .links-grade a{transition:transform .18s,box-shadow .18s,background .18s}
-.mahoraga-foto img{transition:transform .5s ease}
-.mahoraga-foto:hover img{transform:scale(1.025) rotate(.6deg)}
+.nyx-foto img{transition:transform .5s ease}
+.nyx-foto:hover img{transform:scale(1.025) rotate(.6deg)}
 .rodape-frase span{
   color:var(--destaque);
   background:linear-gradient(92deg,#ff00c8,#ff4dd6);
@@ -777,11 +775,11 @@ body.movendo .mover-arrastando{outline-color:var(--destaque)!important}
    fade e progresso pra experiência não parecer quebrada */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .fundo-vivo i,.hero-pontos,.hero-blob,.hero-mahoraga,.hero-arte::after,
-  .adesivo,.marquee-trilho,.roda,.jjk-roda,.secao::before,
+  .fundo-vivo i,.hero-pontos,.hero-blob,.hero-nyx,.hero-arte::after,
+  .adesivo,.marquee-trilho,.roda,.nyx-fase-lua,.secao::before,
   .scroll-progress{animation:none!important}
   .revelar{opacity:1;transform:none;transition:opacity .3s ease}
-  .wheel-wrap{transition:opacity .4s ease}
+  
   #matrix{transition:opacity .4s ease}
 }
 .adesivo-1{background:var(--painel-2);color:var(--texto)}
@@ -794,8 +792,8 @@ body.movendo .mover-arrastando{outline-color:var(--destaque)!important}
    .revelar.visivel, que antes ganhava do :hover na especificidade). */
 .peca,.projeto,.arte,.mural-card,.video-card,.canal-mini,
 .links-grade a,.hero-numeros li,.canal-numeros li,.contagem span,
-.mahoraga-tags li,.historia-lista li,.upgrades li,.adaptar-caixa,
-.player,.jogo-box,.mahoraga-foto,.jjk,.track-btn,.acao-btn,.menu a,.marca{
+.nyx-tags li,.historia-lista li,.upgrades li,.lua-caixa,
+.player,.jogo-box,.nyx-foto,.nyx-fase,.track-btn,.acao-btn,.menu a,.marca{
   transition:translate .3s cubic-bezier(.2,.9,.3,1.45),scale .3s cubic-bezier(.2,.9,.3,1.45),
     box-shadow .3s ease,background-color .2s ease,color .2s ease,border-color .2s ease;
 }
@@ -810,24 +808,23 @@ body.movendo .mover-arrastando{outline-color:var(--destaque)!important}
 @media (hover:hover) and (pointer:fine){
   .peca:hover,.projeto:hover,.arte:hover,.mural-card:hover,.video-card:hover,
   .canal-mini:hover,.links-grade a:hover,.hero-numeros li:hover,
-  .canal-numeros li:hover,.contagem span:hover,.mahoraga-tags li:hover,
-  .historia-lista li:hover,.upgrades li:hover,.adaptar-caixa:hover,
-  .player:hover,.jogo-box:hover,.mahoraga-foto:hover,.jjk:hover{
+  .canal-numeros li:hover,.contagem span:hover,.nyx-tags li:hover,
+  .historia-lista li:hover,.upgrades li:hover,.lua-caixa:hover,
+  .player:hover,.jogo-box:hover,.nyx-foto:hover,.nyx-fase:hover{
     box-shadow:14px 16px 0 rgba(0,0,0,.65);
   }
   .hero-numeros li:hover strong,.canal-numeros li:hover strong{color:var(--destaque)}
 }
 
-/* Mahoraga encostado na lateral: criado uma vez, pré-carregado,
-   entrada/saída via WAAPI no JS (não depende de transição CSS) */
-#mahoraga-parede{
+/* Nyx */
+#nyx-parede{
   position:fixed;right:-40px;bottom:-14px;height:min(82vh,760px);z-index:65;
   pointer-events:none;opacity:0;visibility:hidden;
   transform:translateX(115%);
   filter:drop-shadow(-14px 0 26px rgba(122,51,255,.45));
   will-change:transform,opacity,filter;
 }
-@media (max-width:820px){#mahoraga-parede{right:-70px;height:min(62vh,520px)}}
+@media (max-width:820px){#nyx-parede{right:-70px;height:min(62vh,520px)}}
 
 /* Konami: entrada/saída do bonequinho via WAAPI; dança continua no CSS */
 .bonequinho-danca{will-change:transform,opacity}
@@ -886,9 +883,9 @@ h2{font-size:clamp(2.3rem,6vw,4.4rem)}
 .canal-numeros strong{font-size:1.45rem}
 .canal-banner{margin-bottom:2rem}
 /* rodas girando permanentemente, mesmo com movimento reduzido no PC */
-.jjk-roda{animation:gira-roda 14s linear infinite!important}
+.nyx-fase-lua{animation:gira-roda 14s linear infinite!important}
 .roda{animation:girar 46s linear infinite!important}
-.roda-mahoraga{color:rgba(255,255,255,.2)}
+.lua-secao{color:rgba(255,255,255,.2)}
 .faixa-rodinhas{display:flex;justify-content:space-around;align-items:center;gap:1rem;padding:1.1rem clamp(1rem,4vw,3rem);background:var(--fundo);overflow:hidden}
 .rodinha{width:54px;height:54px;flex:0 0 auto;color:var(--destaque);opacity:.75;animation:rodinha-gira 9s linear infinite,rodinha-deriva 5s ease-in-out infinite alternate}
 .rodinha:nth-child(2n){color:#9d4dff;animation-duration:13s,6.5s;animation-direction:reverse,alternate;width:40px;height:40px}
@@ -906,33 +903,32 @@ h2{font-size:clamp(2.3rem,6vw,4.4rem)}
 .mural-card{padding:.95rem}
 .mural-mais{display:block;margin:1.4rem auto 0}
 
-/* Ajustes 2026-12-20 (9): sem faixa; rodinhas detalhadas flutuando
-   pelo fundo da seção do Mahoraga, cada uma pra um lado */
+/* Nyx */
 .faixa-rodinhas{display:none}
-.rodinha-flutua{position:absolute;color:rgba(255,255,255,.34);pointer-events:none;z-index:0;animation:rodinha-gira 16s linear infinite,flutua-a 7s ease-in-out infinite alternate}
-.rodinha-flutua:nth-of-type(2n){color:rgba(255,0,200,.4);animation-name:rodinha-gira-rev,flutua-b;animation-duration:21s,9s}
-.rodinha-flutua:nth-of-type(3n){color:rgba(157,77,255,.5);animation-name:rodinha-gira,flutua-c;animation-duration:26s,11s}
+.lua-flutua{position:absolute;color:rgba(255,255,255,.34);pointer-events:none;z-index:0;animation:rodinha-gira 16s linear infinite,flutua-a 7s ease-in-out infinite alternate}
+.lua-flutua:nth-of-type(2n){color:rgba(255,0,200,.4);animation-name:rodinha-gira-rev,flutua-b;animation-duration:21s,9s}
+.lua-flutua:nth-of-type(3n){color:rgba(157,77,255,.5);animation-name:rodinha-gira,flutua-c;animation-duration:26s,11s}
 @keyframes rodinha-gira-rev{to{rotate:-360deg}}
 @keyframes flutua-a{from{translate:-18px 12px}to{translate:18px -14px}}
 @keyframes flutua-b{from{translate:14px -16px}to{translate:-16px 14px}}
 @keyframes flutua-c{from{translate:-10px -18px}to{translate:12px 16px}}
-.mahoraga-grade,.jjk{position:relative;z-index:2}
-@media (max-width:640px){.rodinha-flutua:nth-of-type(n+7){display:none}}
+.nyx-grade,.nyx-fase{position:relative;z-index:2}
+@media (max-width:640px){.lua-flutua:nth-of-type(n+7){display:none}}
 
-/* Ajustes 2026-12-20 (10): rodinhas no estilo da roda do easter egg */
-.rodinha-flutua{opacity:.55}
-.rodinha-flutua svg,.roda-mahoraga svg{width:100%;height:100%;display:block}
-.roda-mahoraga{opacity:.4}
+/* Ajustes 2026-12-20 (10): luas flutuantes da Nyx */
+.lua-flutua{opacity:.55}
+.lua-flutua svg,.lua-secao svg{width:100%;height:100%;display:block}
+.lua-secao{opacity:.4}
 
 /* Ajustes 2026-12-20 (11): temas valem pro site INTEIRO, não só header.
    Cada tema redefine a paleta toda e os gradientes fixos passam a
    derivar das variáveis do tema ativo. */
-body.theme-azul{--roxo:#2563eb;--roxo-forte:#1d4ed8;--roxo-escuro:#0b1e4b;--destaque:#22d3ee;--destaque-claro:#67e8f9;--fundo:#040a1a;--painel:#0a1a3d;--painel-2:#10265c;--texto-suave:#bcd6ff;--wheel-ring:#2563eb;--wheel-accent:#22d3ee;--wheel-spoke:#1d4ed8;--wheel-spoke2:#67e8f9;--wheel-hub:#0b1e4b}
-body.theme-verde{--roxo:#16a34a;--roxo-forte:#15803d;--roxo-escuro:#052e16;--destaque:#a3e635;--destaque-claro:#bef264;--fundo:#03130a;--painel:#0a2a18;--painel-2:#113d24;--texto-suave:#bbf7d0;--wheel-ring:#16a34a;--wheel-accent:#a3e635;--wheel-spoke:#15803d;--wheel-spoke2:#bef264;--wheel-hub:#052e16}
-body.theme-laser{--roxo:#d600a8;--roxo-forte:#a3007f;--roxo-escuro:#570044;--destaque:#ff00c8;--destaque-claro:#ff7ae2;--fundo:#17031a;--painel:#2b0533;--painel-2:#3d0a4a;--texto-suave:#ffd6f2;--wheel-ring:#d600a8;--wheel-accent:#ff00c8;--wheel-spoke:#a3007f;--wheel-spoke2:#ff7ae2;--wheel-hub:#570044}
-body.theme-laranja{--roxo:#ea580c;--roxo-forte:#c2410c;--roxo-escuro:#431407;--destaque:#facc15;--destaque-claro:#fde047;--fundo:#170a03;--painel:#2e1503;--painel-2:#42200a;--texto-suave:#fed7aa;--wheel-ring:#ea580c;--wheel-accent:#facc15;--wheel-spoke:#c2410c;--wheel-spoke2:#fde047;--wheel-hub:#431407}
+body.theme-azul{--roxo:#2563eb;--roxo-forte:#1d4ed8;--roxo-escuro:#0b1e4b;--destaque:#22d3ee;--destaque-claro:#67e8f9;--fundo:#040a1a;--painel:#0a1a3d;--painel-2:#10265c;--texto-suave:#bcd6ff;}
+body.theme-verde{--roxo:#16a34a;--roxo-forte:#15803d;--roxo-escuro:#052e16;--destaque:#a3e635;--destaque-claro:#bef264;--fundo:#03130a;--painel:#0a2a18;--painel-2:#113d24;--texto-suave:#bbf7d0;}
+body.theme-laser{--roxo:#d600a8;--roxo-forte:#a3007f;--roxo-escuro:#570044;--destaque:#ff00c8;--destaque-claro:#ff7ae2;--fundo:#17031a;--painel:#2b0533;--painel-2:#3d0a4a;--texto-suave:#ffd6f2;}
+body.theme-laranja{--roxo:#ea580c;--roxo-forte:#c2410c;--roxo-escuro:#431407;--destaque:#facc15;--destaque-claro:#fde047;--fundo:#170a03;--painel:#2e1503;--painel-2:#42200a;--texto-suave:#fed7aa;}
 body.theme-natal{--roxo:#15803d;--roxo-forte:#14532d;--roxo-escuro:#052e16;--destaque:#ef4444;--destaque-claro:#fca5a5;--fundo:#04120a;--painel:#0a2415;--painel-2:#12351f;--texto-suave:#bbf7d0}
-body.theme-ano-novo{--roxo:#7322ff;--roxo-forte:#4c1d95;--roxo-escuro:#2a1503;--destaque:#f5c518;--destaque-claro:#ffe27a;--fundo:#120a02;--painel:#241603;--painel-2:#33200a;--texto-suave:#f3e2b3;--wheel-ring:#f5c518;--wheel-accent:#ffe27a;--wheel-spoke:#7322ff;--wheel-spoke2:#c4b5fd;--wheel-hub:#2a1503}
+body.theme-ano-novo{--roxo:#7322ff;--roxo-forte:#4c1d95;--roxo-escuro:#2a1503;--destaque:#f5c518;--destaque-claro:#ffe27a;--fundo:#120a02;--painel:#241603;--painel-2:#33200a;--texto-suave:#f3e2b3;}
 /* gradientes das seções/hero derivados do tema */
 body[class*="theme-"] .secao-clara{background:linear-gradient(165deg,color-mix(in srgb,var(--roxo) 26%,#000),color-mix(in srgb,var(--roxo) 14%,#000) 60%,color-mix(in srgb,var(--roxo) 32%,#000))}
 body[class*="theme-"] .secao-lilas{background:linear-gradient(165deg,color-mix(in srgb,var(--roxo) 36%,#000),color-mix(in srgb,var(--roxo) 20%,#000) 55%,color-mix(in srgb,var(--roxo) 42%,#000))}
@@ -947,7 +943,7 @@ body[class*="theme-"] .fundo-vivo i:nth-child(2){background:radial-gradient(circ
 body[class*="theme-"] .fundo-vivo i:nth-child(3){background:radial-gradient(circle,var(--roxo-escuro),transparent 65%)}
 body[class*="theme-"] .secao::before{background:radial-gradient(560px 320px at 12% 8%,color-mix(in srgb,var(--destaque) 14%,transparent),transparent 65%),radial-gradient(680px 380px at 88% 92%,color-mix(in srgb,var(--roxo) 22%,transparent),transparent 65%)}
 body[class*="theme-"] .mural-card:nth-child(even){background:var(--painel-2)}
-body[class*="theme-"] .rodinha-flutua{color:color-mix(in srgb,var(--destaque) 55%,transparent)}
+body[class*="theme-"] .lua-flutua{color:color-mix(in srgb,var(--destaque) 55%,transparent)}
 body[class*="theme-"] .marquee{background:var(--roxo-escuro);color:var(--destaque)}
 
 /* Ajustes 2026-12-20 (12): bonequinho dançando de verdade no modo
@@ -1040,5 +1036,40 @@ html{scroll-behavior:smooth!important}
 }
 
 /* Nyx Manager 2026-12-31 */
-.hero-mahoraga{border-radius:32px;border:5px solid var(--preto);aspect-ratio:1;object-fit:cover}
-#mahoraga-parede{border-radius:28px 0 0 28px;border:4px solid var(--preto);border-right:0;object-fit:cover;width:min(46vw,520px)}
+.hero-nyx{border-radius:32px;border:5px solid var(--preto);aspect-ratio:1;object-fit:cover}
+#nyx-parede{border-radius:28px 0 0 28px;border:4px solid var(--preto);border-right:0;object-fit:cover;width:min(46vw,520px)}
+
+/* ===== Vidro real estilo rust-glass (refração SVG + blur + especular) =====
+   backdrop-filter:url() desloca o fundo de verdade (Chromium/Edge);
+   onde o navegador não suporta, cai pra blur+saturate — parcial honesto. */
+:root{--vidro-borda:rgba(255,255,255,.38)}
+.vidro,.topo,.botao,.menu a,.acao-btn,.track-btn,.mural-grid>*{
+  background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 42%,rgba(91,0,255,.14) 78%,rgba(255,0,200,.10))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.7) brightness(1.08);
+  backdrop-filter:url(#nyx-glass) blur(10px) saturate(1.7) brightness(1.08);
+  border:1px solid var(--vidro-borda)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -14px 26px rgba(91,0,255,.22),
+    inset 14px 0 26px rgba(255,0,200,.10),inset -14px 0 26px rgba(0,220,255,.08),
+    0 18px 44px rgba(0,0,0,.42),0 0 0 1px rgba(255,0,200,.10);
+  border-radius:26px;position:relative;overflow:hidden;
+  transition:transform .55s cubic-bezier(.2,1.6,.3,1),box-shadow .4s ease}
+.vidro::before,.topo::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(420px circle at var(--mx,30%) var(--my,18%),rgba(255,255,255,.38),transparent 55%),
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.20) 46%,transparent 60%);
+  mix-blend-mode:screen}
+.vidro:hover{transform:translateY(-5px) scale(1.018) skewX(-.4deg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -18px 32px rgba(91,0,255,.30),
+  0 26px 56px rgba(0,0,0,.5),3px 0 18px rgba(255,0,200,.28),-3px 0 18px rgba(0,220,255,.22)}
+.botao{border-radius:999px}.botao:active{transform:scale(.96)}
+.topo{border-radius:0 0 26px 26px}
+.lua-hero{position:absolute;width:min(560px,78vw);right:-90px;top:-110px;color:rgba(255,255,255,.16);pointer-events:none;animation:luaGira 60s linear infinite}
+@keyframes luaGira{to{transform:rotate(360deg)}}
+.lua-flutua{position:absolute;font-size:34px;opacity:.5;pointer-events:none;animation:luaSobe 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px rgba(255,0,200,.7))}
+@keyframes luaSobe{from{transform:translateY(8px) rotate(-8deg)}to{transform:translateY(-14px) rotate(10deg)}}
+.lua-grande{position:fixed;right:-70px;top:12%;font-size:min(42vw,430px);line-height:1;opacity:0;pointer-events:none;z-index:3;filter:drop-shadow(0 0 46px rgba(255,0,200,.85));transition:opacity .6s ease,transform .8s cubic-bezier(.2,1.4,.3,1);transform:translateX(90px) rotate(24deg)}
+.lua-grande.ativa{opacity:.92;transform:none}
+.nyx-fase{display:flex;gap:1.4rem;align-items:center;padding:1.6rem;margin-top:2.4rem;position:relative;z-index:2}
+.nyx-fase-lua{font-size:76px;filter:drop-shadow(0 0 22px rgba(255,0,200,.8));animation:luaSobe 5s ease-in-out infinite alternate}
+.jogo-lua{font-size:64px;line-height:1;background:none;border:0;cursor:pointer;filter:drop-shadow(0 0 18px rgba(255,0,200,.9));transition:left .16s ease,top .16s ease,transform .2s}
+.jogo-lua:hover{transform:translate(-50%,-50%) scale(1.15) rotate(-10deg)}
+@media (prefers-reduced-motion:reduce){.lua-hero,.lua-flutua,.nyx-fase-lua{animation:none}}
