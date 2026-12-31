@@ -12,18 +12,18 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
 .bg-lua{position:absolute;right:4%;top:9%;font-size:150px;opacity:.16;filter:drop-shadow(0 0 40px var(--pink))}
 /* Vidro rust-glass: refração real via SVG displacement no backdrop (Chromium/Edge),
    blur+saturate de reserva, especular que segue o mouse, cantos com separação cromática. */
-.vidro{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,rgba(91,0,255,.13) 80%,rgba(255,0,200,.09));
- -webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(1.07);
- backdrop-filter:url(#nyx-glass) blur(11px) saturate(1.7) brightness(1.07);
- border:1px solid rgba(255,255,255,.34);border-radius:28px;position:relative;overflow:hidden;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -16px 30px rgba(91,0,255,.24),inset 16px 0 30px rgba(255,0,200,.10),inset -16px 0 30px rgba(0,220,255,.08),0 22px 50px rgba(0,0,0,.45);
+.vidro{background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 42%,rgba(91,0,255,.06) 80%,rgba(255,0,200,.04));
+ -webkit-backdrop-filter:blur(7px) saturate(1.25) brightness(1.03);
+ backdrop-filter:url(#nyx-glass) blur(5px) saturate(1.25) brightness(1.03);
+ border:1px solid rgba(255,255,255,.20);border-radius:28px;position:relative;overflow:hidden;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 20px rgba(91,0,255,.12),inset 10px 0 20px rgba(255,0,200,.05),inset -10px 0 20px rgba(0,220,255,.04),0 14px 34px rgba(0,0,0,.38);
  transition:transform .55s cubic-bezier(.2,1.6,.3,1),box-shadow .4s}
 .vidro::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;mix-blend-mode:screen;
- background:radial-gradient(440px circle at var(--mx,28%) var(--my,14%),rgba(255,255,255,.36),transparent 55%),linear-gradient(115deg,transparent 32%,rgba(255,255,255,.18) 47%,transparent 62%)}
+ background:radial-gradient(440px circle at var(--mx,28%) var(--my,14%),rgba(255,255,255,.13),transparent 55%),linear-gradient(115deg,transparent 32%,rgba(255,255,255,.07) 47%,transparent 62%)}
 .vidro::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
- box-shadow:inset 2px 2px 6px rgba(255,0,200,.35),inset -2px -2px 6px rgba(0,220,255,.30)}
-.card.vidro:hover,.hero-foto:hover,.nyx-foto:hover{transform:translateY(-6px) scale(1.015) skewX(-.35deg);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 30px 60px rgba(0,0,0,.52),4px 0 22px rgba(255,0,200,.30),-4px 0 22px rgba(0,220,255,.24)}
+ box-shadow:inset 1px 1px 4px rgba(255,0,200,.16),inset -1px -1px 4px rgba(0,220,255,.14)}
+.card.vidro:hover,.hero-foto:hover,.nyx-foto:hover{transform:translateY(-4px) scale(1.008);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 42px rgba(0,0,0,.45),3px 0 14px rgba(255,0,200,.16),-3px 0 14px rgba(0,220,255,.12)}
 .topo{position:sticky;top:14px;z-index:50;margin:14px auto 0;width:min(1240px,94vw);display:flex;align-items:center;gap:1.4rem;padding:.65rem 1.1rem;border-radius:999px}
 .marca{display:flex;align-items:center;gap:.6rem;font-family:Archivo;font-weight:900;font-size:1.25rem}
 .marca em{font-style:normal;color:var(--pink);margin-left:.35rem}
@@ -131,3 +131,10 @@ section[id]{scroll-margin-top:110px}
 html{scroll-behavior:auto}
 .secao.chegou{animation:secaoChegou 1s cubic-bezier(.2,1.25,.3,1)!important}
 @media(max-width:900px){.canal-card{justify-content:center;text-align:center}.canal-card .canal-nums{justify-content:center}}
+
+/* rodada 2026-12-31d: glass leve + thumbnail fora do vidro */
+.card-solido{background:linear-gradient(160deg,rgba(91,0,255,.16),rgba(16,7,34,.92) 55%);border:1px solid rgba(255,255,255,.16);border-radius:28px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+.card-solido::before,.card-solido::after{content:none!important}
+.canal-videos .video{position:relative;z-index:5;isolation:isolate;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important}
+.canal-videos .video iframe{filter:none!important;backdrop-filter:none!important}
+.canal-foto{object-position:center}
