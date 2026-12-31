@@ -108,3 +108,15 @@ section[id]{scroll-margin-top:110px}
 @keyframes luaFlutua{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(-4deg)}}
 @keyframes luaSai{0%{opacity:.94;transform:none}100%{opacity:0;transform:translateX(170px) translateY(-70px) rotate(55deg) scale(.55)}}
 @media(max-width:900px){.idioma select{max-width:6.2rem}.topo{gap:.7rem}}
+
+/* correcao 2026-12-31b: seletor nunca trava + animacoes forcadas (Windows dele tem movimento reduzido) */
+.idioma.traduzindo{opacity:.75;pointer-events:auto!important}
+.idioma.traduzindo select{pointer-events:auto!important;cursor:pointer}
+@media(prefers-reduced-motion:reduce){
+ .lua-grande.ativa{animation:luaEntra 1.1s cubic-bezier(.2,1.6,.3,1) both,luaFlutua 3s ease-in-out 1.1s infinite!important;transition:none!important}
+ .lua-grande.saindo{animation:luaSai .9s ease-in both!important}
+ .secao.chegou{animation:secaoChegou .85s cubic-bezier(.2,1.25,.3,1)!important}
+ .revelar{transition:opacity .7s ease,transform .7s cubic-bezier(.2,1.3,.3,1)!important}
+ .topo nav a,.topo nav a::after{transition:all .4s cubic-bezier(.2,1.4,.3,1)!important}
+ html{scroll-behavior:smooth!important}
+}
