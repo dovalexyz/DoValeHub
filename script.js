@@ -70,18 +70,19 @@ form.addEventListener("submit",async e=>{e.preventDefault();
    return /[A-Za-zÀ-ÿ]{3,}/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
  while(walker.nextNode())nos.push({no:walker.currentNode,orig:walker.currentNode.nodeValue});
  const titulo=document.title;
- async function traduzir(cod){document.documentElement.lang=cod;localStorage.setItem("dovale-idioma",cod);
-  if(cod==="pt-BR"){nos.forEach(x=>x.no.nodeValue=x.orig);document.title=titulo;return;}
+ let pedido=0;
+ async function traduzir(cod){const meu=++pedido;document.documentElement.lang=cod;localStorage.setItem("dovale-idioma",cod);
+  if(cod==="pt-BR"){sel.closest(".idioma").classList.remove("traduzindo");nos.forEach(x=>x.no.nodeValue=x.orig);document.title=titulo;return;}
   const alvo=mapa[cod]||cod.split("-")[0];const cacheKey="dovale-traducao-"+cod;
   let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||"{}");}catch(e){}
   const faltam=[...new Set(nos.map(x=>x.orig.trim()).filter(t=>!cache[t]))];
   sel.closest(".idioma").classList.add("traduzindo");
-  try{for(let i=0;i<faltam.length;i+=6){const lote=faltam.slice(i,i+6);
-    await Promise.all(lote.map(async t=>{try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t.slice(0,480))+"&langpair=pt|"+alvo);
+  try{for(let i=0;i<faltam.length;i+=6){if(meu!==pedido)return;const lote=faltam.slice(i,i+6);
+    await Promise.all(lote.map(async t=>{try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t.slice(0,480))+"&langpair=pt|"+alvo,{signal:AbortSignal.timeout(5000)});
       const d=await r.json();const tr=d&&d.responseData&&d.responseData.translatedText;
       if(tr&&!/QUERY LENGTH|INVALID|MYMEMORY WARNING/i.test(tr))cache[t]=tr;}catch(e){}}));}
-   localStorage.setItem(cacheKey,JSON.stringify(cache));}finally{sel.closest(".idioma").classList.remove("traduzindo");}
-  nos.forEach(x=>{const t=x.orig.trim();if(cache[t])x.no.nodeValue=x.orig.replace(t,cache[t]);});}
+   localStorage.setItem(cacheKey,JSON.stringify(cache));}finally{if(meu===pedido)sel.closest(".idioma").classList.remove("traduzindo");}
+  if(meu!==pedido)return;nos.forEach(x=>{const t=x.orig.trim();if(cache[t])x.no.nodeValue=x.orig.replace(t,cache[t]);});}
  sel.addEventListener("change",()=>traduzir(sel.value));
  const salvo=localStorage.getItem("dovale-idioma");
  if(salvo&&salvo!=="pt-BR"&&[...sel.options].some(o=>o.value===salvo)){sel.value=salvo;traduzir(salvo);}
